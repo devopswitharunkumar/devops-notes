@@ -17,8 +17,6 @@ Shift left practice -- we use in pipelines
 Network ALC topic 
 
 
-locals file VS varibles file 
-
 ====================================================================================================================================================================
 
 2) Manual vs Ansible vs Terraform (Correction needed)
@@ -101,7 +99,7 @@ Idempotent														Need extra logic
 Easy maintenance											Complex for large infra
 
 Terraform follows a declarative approach where we define the desired state of infrastructure using configuration files(.tf files). 
-Terraform compares the desired state (.tf configuration files) with the existing state of resources (terraform.tfstate file) stored in the state file + Actual cloud aws resources currently running and automatically decides whether resources need to be created, updated, or deleted. This reduces manual steps, provides idempotency, and ensures consistent infrastructure across environments.
+Terraform compares the desired state (.tf configuration files) & existing state of resources (terraform.tfstate file) stored in the state file + Actual cloud aws resources currently running and automatically decides whether resources need to be created, updated, or deleted. This reduces manual steps, provides idempotency, and ensures consistent infrastructure across environments.
 
 Easy memory: Declarative: Tell WHAT you want --> Terraform decides HOW to do and what to do 
 
@@ -116,17 +114,23 @@ It tracks the current state of infrastructure present in aws and allowing to und
 When u run terraform plan or apply it automatically triggers a background state refresh for comparision 
 Desired state(.tf files) <----> current known state (.tfstate file) + Aws live resources data created by terraform <----> based on the comparision it decides to create or update or delete the infra 
 
+Terraform Core is the main engine of Terraform. It is responsible for reading Terraform configuration files, managing state, creating execution plans, and coordinating infrastructure changes.
+
 How it queries the aws live infra running and ?
-1. Terraform loads the .tf files and reads the existing terraform state file 
+1. Terraform core reads the .tf files and reads the existing terraform state file 
 refresh happens here 
 2. It extracts the resource id's and terraform core communicates and passes them to provider plugin 
 3. Provider Plugin Converts resource id's into API Calls(The provider translates Terraform's request into the exact secure HTTPS API endpoints required by AWS) --> DescribeInstances API request using resource id 
 			--> in backend it will do this command  ----->  aws ec2 describe-instances --instance-ids i-0789xyz --region us-east-1
 Example: For an EC2 instance, the provider runs an AWS API request command equivalent to DescribeInstances(InstanceIds=['i-0789xyz']).
-4. AWS authenticates your request using your local AWS credentials (IAM role, environment variables, or AWS CLI profile). & AWS checks whether this identity has permissions to perform the API operation
+4. AWS authenticates your request using your local AWS credentials (IAM role, environment variables, or AWS CLI profile) & AWS checks whether this identity has permissions to perform the API operation
 If request approved then AWS queries live data from AWS and AWS provider processes the API response and refreshes the resource attributes in Terraform's working state.
 Terraform stores this live/refreshed data in temporary memory(Terraform refreshes its in-memory working state with the information returned by the provider)   
 Terraform compares the desired configuration(.tf files), previous state(current  .tfstate file) and refreshed live infrastructure data(Which is stored in temp memory) to identify differences and generate an execution plan.
+
+Terraform Core = Brain
+AWS Provider = AWS communication layer
+AWS APIs = Actual infrastructure interaction
 
 
 1. When you run terraform plan
@@ -635,19 +639,19 @@ now variable precedence :
 4th preference --> it takes from terraform.tfvars(name should be same)          								ex: --> terraform plan  (automatically overides variables.tf values)
 5th preference --> environment variable                                                                   								ex: -->  export TF_VAR_instance_type=t3.xlarge and terraform plan
 								and to unset   --> unset TF_VAR_instance_type    and to see value 					ex: --> echo $TF_VAR_instance_type  or env or printenv 
-6th preference --> if we dont put variable value in .tfvars file it takes from variables.tf default value   ex: --> terraform plan (default value from variables.tf)
-7th preference --> if vaule not found anywhere the terraform will prompt for value in terminal   ex: terraform plan   --> comment all variable values in code files   
+6th preference --> it takes from variables.tf default value   																ex: --> terraform plan (default value from variables.tf)
+7th preference --> if vaule not found anywhere then terraform will prompt for value in terminal   ex: terraform plan   --> comment all variable values in code files   
 
 Interview Answer 
 Terraform variables are used to make infrastructure code dynamic and reusable by avoiding hardcoded values. We define variables in variables.tf and provide values through tfvars files, command line, or environment variables. In our project, we maintained separate variable files for dev and production environments while using the same Terraform modules. Terraform supports data types like string, number, boolean, list, map, object, set, and tuple.
 
 Diff  b/w 							Follows the ===> Last One Win rule 
 ------------
-terraform plan -var="instance_type=t3.medium" -var-file="roboshop.tfvars"
+1. terraform plan -var="instance_type=t3.medium" -var-file="roboshop.tfvars"
 
 Last One Wins Rule  ---> it will read the t3.medium first and sets the type to this value & again it reads the value present in roboshop.tfvars lets say t2.micro it sets the type to t2.micro ===>Resource will be created with the roboshop.tfvars file value (t2.micro)
 
-terraform plan -var-file="roboshop.tfvars" -var="instance_type=t3.medium"
+2. terraform plan -var-file="roboshop.tfvars" -var="instance_type=t3.medium"
 
 Last One Wins Rule  ---> it reads the value present in roboshop.tfvars lets say t2.micro and set type = "t2.micro" & again it will read the t3.medium at command line and sets the type to command line value so it will create instance type which is given in command line  ===> Resource will be created with the command line value (t3.medium)
 
@@ -716,7 +720,7 @@ instance_type = var.instance_type[var.environment]
 If: environment="prod"  ---> Output: t3.large
 
 6) Set ---> Similar to list but removes duplicates. i.e., 
-		Stores Collection of unique values & we must define same type umber or string or bool only one type & removes Duplicates & no order & using for_each and access using each.value 
+		Stores Collection of unique values & we must define same type number or string or bool only one type & removes Duplicates & no order & using for_each and access using each.value 
 	
 Ex :
 variable "ports" {
@@ -989,7 +993,7 @@ web-2
 
 Terraform interpolation --> we are mixing text with variable 
 name = var.instance_names[count.index].devopswitharun.online - -> u will get issue so for that
-name = "${var.instance_names[count.index]}.devopswitharun.online --> in {} will take as variable and this as text 
+name = "${var.instance_names[count.index]}.devopswitharun.online" --> in {} will take as variable and this as text 
 
 2) for_each ⭐⭐⭐⭐⭐     mainly used to iterate map 
 for_each creates multiple resources from a map or set of values. It is preferred when every resource needs a unique configuration.
@@ -998,10 +1002,10 @@ Create multiple EC2 servers: in variables.tf file
 
 variable "instances" {
 	type = map(string)
-	default = {
-	web = "t3.micro"
-	catalogue = "t3.small"
-	mongodb = "t3.medium"
+		default = {
+			web = "t3.micro"
+			catalogue = "t3.small"
+			mongodb = "t3.medium"
 	}
 }
 
@@ -1032,7 +1036,50 @@ etc
 
 
 imp: but we can iterate both list and map by using count and for_each with any data
---> count wil give special variable called count.index and for_each wil give special variable called give each 
+--> count wil give special variable called count.index and for_each wil give special variable called give each (each.key & each.value)
+
+Both count and for_each are Terraform meta-arguments used to create multiple instances of a resource. Main difference is how terraform identifies those instances 
+In count we define input as --> number or count expression & count identifies resources using numeric indexes (0, 1, 2) & Access using [count.index]
+Count i would prefer creating a fixed number of similar EC2 instances
+Adding an item can shift indexes if list changes & Removing an item can affect subsequent indexes 
+Prob : I already applied a list of values now if i add new instance_type in middle so indexs change and 
+
+In for_each we define input as --> expression & for_each identifies resources using unique keys (mongodb, cart, shipping).
+Eventhough if u add new in b/w it will completely create new instance i doesnt effect other because Existing keys remain stable
+For application components like MongoDB, Cart and Shipping, I prefer for_each because each component has a unique identity and different configuration.
+
+Ex: Why is for_each safer?
+I have create below instances 
+instances = [
+  "mongodb",
+  "cart",
+  "shipping"
+]
+
+indexes are 
+[0] = mongodb
+[1] = cart
+[2] = shipping
+
+Now you remove cart: 
+indexes are 
+[0] = mongodb
+[1] = shipping
+
+Terraform sees that the resource at index [1] now represents shipping instead of cart. It may propose destroying and recreating resources to match the new configuration.
+
+In for_each if u remove cart it doesnt effect the other key aand value pairs remaining continue as it is 
+
+Use count when:
+- You want to create a fixed number of identical EC2 instances.
+- You want to create optional resources using count = condition ? 1 : 0.
+- Resource identity is naturally positional.
+
+Use for_each when:
+- You have multiple application components.
+- Each component has a different configuration.
+- You want stable resource addresses.
+- You need to create resources based on map keys or unique string values.
 
 3) for Expression
 Use for expressions when you want to loop through a list or map to transform the data into a new list or map 
@@ -1044,7 +1091,7 @@ variable "servers" {
 • Converting a list of names to all uppercase.
 
 output "server_names" {
-	value=[ for server in var.servers : upper(server)]
+	value=[ for <any_name> in var.servers : upper(server)]
 }
 
 Output:
@@ -1055,6 +1102,7 @@ USER
 4) Dynamic Blocks ⭐⭐⭐     --> in github  terraform-concepts-wise/dynamic_blocks_loops_oncept
 Dynamic blocks are used to generate repeated nested configuration blocks inside a resource, data source, or provider.
 
+Ex: 1
 Without dynamic:
 resource "aws_security_group" "sg_group" {
   name   = "sg"
@@ -1135,7 +1183,7 @@ main.tf
       }
     }
 }
-	
+Ex : 2 	
 or simple example :
 variables.tf
 variables "ingress_rules" {
@@ -1193,8 +1241,8 @@ upper("terraform") --> converts this text to --->  TERRAFORM
 
 Types :
 ---------
-1)String Functions ⭐⭐⭐ --> Used to modify text values.
-------------------------
+1) String Functions     --> Used to modify text values.
+-------------------------
 1)upper() ---> Converts string to uppercase.
 ex: 
 locals {
@@ -1231,8 +1279,8 @@ ex:
 replace("roboshop-dev","dev","prod")
 o/p:  roboshop-prod
 
-2)Numeric Functions
----------------------------
+2) Numeric Functions
+-----------------------------
 max() ---> Returns highest value
 Ex:   max(10,20,30)   --> Output: 30 
 
@@ -1255,7 +1303,7 @@ variable "Roboshop_instance_names" {
     default = [ "MongoDB", "Redis", "RabbitMQ", "MYSQL", "Web", "Catalogue", "User", "Cart", "Shipping", "Payment", "Dispatch" ]
 }
 
-2)element() ---> extract an value/one part from list.
+2)element() ---> extract an value part from list.
 
 Example: element(["dev","prod"],0)
 Output: dev
@@ -1282,7 +1330,7 @@ ex: keys(var.servers)     --> o/p : [web, db]
 
 ex: values(var.servers)        ---> Output: [t3.micro,t3.small]
 
-3)lookup() ⭐⭐⭐ ---> Used to get value from map.
+3)lookup() ⭐⭐⭐ ---> Used to get value from map based on key
 ex:
 variable "instance_type" {
 	default = {
@@ -1304,7 +1352,7 @@ Ex:
 #!/bin/bash
 yum install nginx -y
 
-use like --> user_data=file("script.sh")
+use like --> user_data = file("script.sh")
 
 Flow: Terraform ---> Reads script.sh ---> Passes to EC2 userdata
 
@@ -1330,8 +1378,8 @@ o/p: echo catalogue
 
 Terraform:
 jsonencode({
-name="roboshop"
-env="prod"
+	name="roboshop"
+	env="prod"
 })
 
 output;
@@ -1561,9 +1609,9 @@ EC2 Module Creates EC2 ---> outputs.tf exposes IP ---> Root Module ---> gets IP 
 3)outputs using diff projects
 Project 1 : Creates VPC
 network/output.tf
-output "vpc_id" {
- value = aws_vpc.main.id
-}
+	output "vpc_id" {
+	 value = aws_vpc.main.id
+	}
 
 State file contains ----> vpc_id = vpc-12345
 Project 2 : Reads project 1 state file and get the data 
@@ -1578,7 +1626,7 @@ Rule to remember for interviews:
 
 Same module/project 				→ Direct resource reference.
 Different modules 						→ output + module.<module_name>.<output_name>.
-Different Terraform projects 		→ output + terraform_remote_state.
+Different Terraform projects 		→ output + terraform_remote_state
 
 ===================================================================================================================================================================
 
@@ -1595,9 +1643,9 @@ locals {
 }
 
 Variables vs local ✅
-variables can be overriden at runtime and passes them from outside but locals cant Because local is internal completely private to the module.
-In variables we cannot define expressions they are static and in local we can define expression and functions etc.. that you calculate once and reuse multiple times throughout your infrastructure code.
-You cannot use functions, loops , ternary operators etc.. with variables but locals can calculate,transform and combine data using terraform functions and expressions
+variables can be overriden at runtime and passes them from outside but locals cant override Because local is internal completely private to the module.
+In variables we can define only expressions and those are constant but not others like functions it cannot do runtime calculations or reference other variables and resources in variable defaults. & in local we can define expression and functions etc.. that you calculate once and reuse multiple times throughout your infrastructure code.  
+You cannot use functions, loops , ternary operators etc.. within variables but locals can calculate,transform and combine data using terraform functions and expressions
 
 Think like:
 Variables  → Inputs coming from outside
@@ -1658,7 +1706,7 @@ locals {
 
 2)Locals with Functions
 locals {
- bucket_name = lower("${var.project}-${var.environment}-bucket")
+ instance_name = lower("${var.project}-${var.environment}-bucket")
 }
 
 Access like below:
@@ -1686,6 +1734,86 @@ They allow you to assign a name to an expression/function/condition, so you can 
 we can keep the expression/functions/conditions in local blocks and get the calculated value and store it to the variabe and we can use that variable anywhere with in same module level
 
 
+variables :
+--------------
+variables accept input values from the outside of terraform configuration like from CLI etc..
+Variables can be overriden at runtime and supply values from diff stages like tfvars,env variables,command line,auto.tfvars file etc... from outside terraform configurations
+Variables have type constraints(we will define a type in variables block we must provide matching value only then variable is allowed) and can have validation rules(Ex : 1 check) & we cannot use functions or calculation expressions 
+Variable defaults cannot reference other variables, resources or locals.
+Ex 1: variables defaults cannot reference other variables 
+variable "environment" {
+  type    = string
+  default = "prod"
+  validation {
+    condition = contains(
+      ["dev", "qa", "prod"],
+      var.environment
+    )
+    error_message = "Environment must be dev, qa or prod."
+  }
+}
+
+variable "instance_type" {
+  type    = string
+  default = var.environment == "prod" ? "t3.medium" : "t3.micro"
+}
+
+Ex 2: variables cannot reference other locals  
+locals {
+  project_name = "roboshop"
+}
+
+variable "resource_name" {
+  type    = string
+  default = local.project_name
+}
+
+Ex 3 : Referencing a resource – Not allowed
+variable "vpc_id" {
+  type    = string
+  default = aws_vpc.main.id
+}
+
+locals 
+Locals are used to define internal values within the Terraform configuration.
+locals cannot be overidden at runtime and we can only supply values with in internal terraform configuration it transform, combine and reuse the received configuration.
+Local doesnt have any default type constraints we simply assign value or expression & in locals we can do functions , loops etc..
+Locals can reference variables, other locals, resources and data sources, subject to dependency rules.
+Ex 1: Locals can reference variables
+variable "environment" {
+  type    = string
+  default = "prod"
+}
+
+locals {
+  instance_type = var.environment == "prod" ? "t3.medium" : "t3.micro"
+}
+
+Ex 2 : Local referencing another local
+locals {
+  project_name = "roboshop"
+  environment = "dev"
+  resource_name = "${local.project_name}-${local.environment}"
+  instance_name = "${local.resource_name}-ec2"
+}
+
+OR 
+locals {
+  resource_name = "${local.project_name}-${local.environment}"
+  instance_name = "${local.resource_name}-ec2"
+}
+
+Ex: 3 Local referencing a resource
+locals {
+  vpc_id = aws_vpc.main.id
+}
+
+Ex 4 :  Local referencing a data source
+locals {
+  existing_vpc_id = data.aws_vpc.existing.id
+}
+===================================================================================================================================================================
+
 Imp scenario :  wrongly defined 
 ------------------------------------------
 locals {
@@ -1696,12 +1824,13 @@ in local block i have this why count.index not work here and in main.tf i have a
 error reason:
 count.index exists only inside a resource/module block where count is declared.locals block does not have count.
 
-So Terraform doesn't know:
+So Terraform doesn't know where count block is :
 count.index = ?
 
 The count.index value exists only inside resources, modules, or blocks where count is defined.
 
-Correct defining
+Correct way to defining :
+
 resource "aws_instance" "roboshop" {
 		 count = length(var.Roboshop_instance_names)
 		 ami = "ami-123"
@@ -1829,13 +1958,10 @@ Data Source Execution Flow ----> When you run: terraform plan
 Terraform : 1. Reads data block ---> 2. Calls AWS Provider/other resource ---> 3. AWS API search ---> 4. Gets existing information ---> 5. Uses values in resources/modules
 
 Does Data Source store in state?
-Yes. Terraform stores data source information also in terraform.tfstate file
-But:
-Terraform only tracks it and Terraform does NOT manage lifecycle(Meaning: Terraform cannot: create,update,delete that VPC.)
-stores in the form of below
+Terraform stores data source information also in terraform.tfstate fileBut Terraform only tracks it and Terraform does NOT manage lifecycle(Meaning: Terraform cannot: create,update,delete that VPC.)
 
-in terraform.tfstate file it will be like :
-for data block 
+stores in the form of below  ---> in terraform.tfstate file for data block it will be like 
+-------------------------------------
 mode = data  (from data source)
 
  "mode": "data",
@@ -1853,16 +1979,14 @@ Interview Answer ⭐⭐⭐
 
 Terraform data sources are used to fetch information about existing resources that are created outside the current Terraform configuration. Data sources allow us to reference existing infrastructure like AMIs, VPCs, subnets, security groups, and Route53 zones without hardcoding values. In our project, we used data sources to fetch existing AWS resource details dynamically and pass those values to Terraform modules.
 
-
 ===================================================================================================================================================================
 
 Terraform State (.tfstate file) :
 ---------------------------------------
-Terraform State is a file that stores information about all the infrastructure or resources created and managed by Terraform. It is the Terraform's last known/recorded state.  (last when u run apply cmd)
-Terraform reads this file during every plan and apply operation to identify the existing infrastructure state, allowing it to determine whether resources need to be created, updated, or destroyed.
+Terraform State is a file that stores information about all the infrastructure created and managed by Terraform. It is the Terraform's last known recorded state(last time when u run apply cmd) & state file always doesnt match the live infra
+Terraform reads this file during every plan and apply operation to identify the existing live infrastructure state in AWS, allowing it to determine whether resources need to be created, updated, or destroyed.
 
-The Terraform state file, typically named terraform.tfstate and it is a JSON file that stores the current state(last time when u do apply cmd that run state) of your infrastructure.
-Actual cloud may change(manually some body changes and no idea reg that infra in state file when u run again it will compare all and decide to create/update/delete ).
+Actual cloud may change(manually some body changes and state file doesnt have info about that when u run again it will compare all and decide to create/update/delete ).
 
 when run apply command:   
 Terraform uses the state file to understand ---> What resources exist , what resources i need to create/update/destroy 
@@ -1896,7 +2020,7 @@ terraform.tfstate:
 instance_type=t3.micro
 
 when u run plan/apply
-Terraform compares:  Desired State (terraform code i.e., .tf files) VS Current State (terraform.tfstate + already existing infra in cloud)  ----> based on that it will decide whether its needs to be create/update/destroy resources
+Terraform compares:  Desired State (terraform code i.e., .tf files) VS Current State (terraform.tfstate)+ already existing live infra in cloud queried using AWS API ----> based on that it will decide whether its needs to be create/update/destroy resources
 
 If both same: No changes --> Infrastructure is up-to-date
 
@@ -1924,19 +2048,42 @@ State file still says:
 EC2 exists
 i-12345
 
-Terraform refreshes: terraform plan ---> Terraform checks AWS API: "EC2 missing" Then creates again.
+Terraform refreshes : terraform plan ---> Terraform checks AWS API: "EC2 missing" Then creates again.
 
 State Management Flow --> When running
 
-terraform init --> Downloads providers , Initializes backend , Configures state location
-terraform plan
-Flow: Read terraform code(configuration file .tf files) + Read terraform.tfstate(if already exists) + Refresh/query the actual AWS cloud infra state using AWS API ---> Compare ---> Show actions what need to be done 
-whether  --->  + create or ~ update or  - destroy
-
-terraform apply --> Creates/updates/deletes resources ---> after that it Updates info in terraform.tfstate
+terraform init   		---> Downloads providers , Initializes backend , Configures state location
+terraform plan 		---> Read terraform code(configuration file .tf files) + Read terraform.tfstate(if already exists) + Refresh/query the actual AWS cloud infra state using AWS API ---> Compare ---> Show actions what need to be done means whether we need --->  + create or ~ update or  - destroy
+terraform apply 	---> Creates/updates/deletes resources ---> after that it Updates info in terraform.tfstate
 
 Step 2 (the refresh) actually writes modifications back to your terraform.tfstate file if it detects drift or missing resources.This ensures your state metadata perfectly aligns with cloud reality before presenting you with the action proposal.
 if u dont want to do that u can use ----> -refresh=false      --> terraform.tf state will not modified if any changes detected 
+
+
+State file name related :
+--------------------------------
+1. terraform.tfstate  ---> it is a fixed file name by default in local if u dont provide state file name anywhe
+2. In local if u dont want default state file name as terraform.tfstate u can override it using backend block like below 
+If u want custom state file name in local & terraform know which is state file based on backend configuration 
+Ex: 
+terraform {
+  backend "local" {
+    path = "roboshop-dev.tfstate"
+  }
+}
+--> now it will create the state file with --> roboshop-dev.tfstate instead of terraform.tfstate which is default file name 
+
+Scenario : If folder has two state files which one it will pick 
+Ex : 
+roboshop/
+├── main.tf
+├── terraform.tfstate
+└── roboshop-dev.tfstate
+
+Terraform will not automatically use both files. It will pick which is defined in backend block that will be used & another one is ignored 
+
+3. In remote state we define state file name in backend S3 configuration ===> like key = "prod/terraform.tfstate" like State file location/name inside S3 
+
 
 SCENARIO'S :
 -----------------
@@ -1946,8 +2093,8 @@ Lets say u deleted the ec2 resource in aws console created by terraform and in .
 Now when u run terraform apply --> 
 terraform instantly do automatic refresh in backgrounda and then 1) it reads the .tfstate file from disk(local folder) or from remote state file and it loads that state file into active runtime memory 
 then it makes the live api call to aws to check that resource id exists or not -- if aws returns 404 Not found error -- terraform immediately updates its in memory tfstate file as resources deleted or missing but it will not update resource deleted or missing data tfstate file present in disk this file will have deleted resource reference data also 
-Now terraform compares .tf file code -- it says resource should exist but runtime memory says resource already deleted or missing (from the 404 response) based on this terraform calculates and it will display to create/update/delete
-Now it will create the resource and updates that old resource id with new resource id to the .tfstafe file present on ur local disk or state and if we said no to terraform apply command tfstate file will have old data it will not updated or removed 
+Now terraform compares .tf file code -- it says resource should exist but runtime memory says resource already deleted or missing (from the 404 response) based on this terraform calculates and it will display to create
+Now it will create the resource and updates that old resource id with new resource id in the .tfstafe file present on ur local disk or state and if we said no to terraform apply command tfstate file will have old data it will not updated or removed 
 
 Another scenario :  refesh=false scenario 
 U deleted the ec2 resource in aws console which is created and managed by terraform and tfstate file in local on ur disk or remote doesn't have info that the resource is deleted 
@@ -2039,9 +2186,9 @@ This make sure it will not run the second apply command while already running fi
 To unlock that locked file  ---->   terraform force-unlock <LOCK_ID>
 
 
-Local State:
----------------
-By default: Laptop ---> project/terraform.tfstate
+Local State disadvantages :
+------------------------------------
+By default: if u keep state file in local Laptop ---> project/terraform.tfstate
 
 Problems:
 1. Collaboration issue -- when both are trying to run the code 
@@ -2085,8 +2232,8 @@ State locking
 
 imp : while developer running using terraform commands terraform.tfstate file will be locked in remote and developer cant run at the same time once developer 1 completes then Dev 2 can run
 
-Configure Remote Backend:
-------------------------------------
+Configure Remote Backend :
+--------------------------------------
 1)Create S3 bucket called      --> terraform-state-arun (bucket name it should be unique) and this bucket Stores terraform.tfstate file
 2)DynamoDB Table                 --> terraform-lock-table (table name) ----> Partition key: LockID --> Used for locking. --> create 
 3) Now in provider.tf place below code inside terraform block
@@ -2100,28 +2247,39 @@ terraform {
 }
 Run: terraform init -reconfigure ---> Terraform reconfigures remote backend.
 
-
 What happens during apply with remote state?
 Developer  1 runs:  terraform apply
 Flow:
 Terraform --> Check DynamoDB lock aquires it --> Lock state file --> Download tfstate from S3 --> Compare(desired state and current state(aws infra existing + tfstate file) --> decides to Create/update/delete AWS resources --> Upload updated state to S3 --> Remove lock 
 --> until developer1 completes then only developer 2 cant run
 
-State Locking (DynamoDB)
------------------
-1. Problem without DynamoDB locking:
+State Locking :		we do using DynamoDB locking
+-------------------
+State locking is a mechanism in Terraform that prevents multiple users or processes from modifying the same Terraform state file at the same time.
+
+How does state locking work?
+Terraform performs the following:
+1. Terraform tries to acquire a state lock.
+2. If the lock is available, Terraform acquires it.
+3. Terraform reads the existing state.
+4. Terraform refreshes infrastructure information and generates a plan.
+5. After approval, Terraform performs the infrastructure changes.
+6. Terraform updates the state.
+7. Terraform releases the lock.
+
+1. Problem without state locking :
 Developer A: creating EC2
 Same time 
-Developer B: trying to create RDS
+Developer B: if B is trying to create RDS
 
-Both update state file together at same time. State file may be corruption possible.
+Both are trying update state file at same time. State file may raise conflicts or inconsisitent updates are possible.
 
 With DynamoDB locking:
 Developer A: terraform apply 
 Lock acquired       ---> means file has been locked 
 
 Developer B:   terraform apply
-Error: state locked --> After Developer A finishes: Lock released then only Developer 2 can run
+Error: state locked it will show error --> After Developer A finishes: Lock released then only Developer 2 can run
 
 S3 --> store the terraform.tfstate file 
 DynamoDB Lock ---> Locks terraform.tfstate during execution(apply cmd ).
@@ -2154,9 +2312,8 @@ provider "aws" {
 
 Force Unlock
 ----------------- 
-when we run apply dynamodb will lock the state file to not open/modify but some cases terraform  Apply failed. Lock remains.
-
-To Unlock : terraform force-unlock <LOCK_ID>
+when we run apply dynamodb will lock the state file to not open/modify but some cases terraform apply command failed that time Lock remains 
+To Unlock the locked state : terraform force-unlock <LOCK_ID>
 
 Example: terraform force-unlock abc123
 
@@ -2169,10 +2326,12 @@ Interview Answer (4+ Years)
 Terraform acquires a state lock before performing any operation that modifies infrastructure. When using an S3 backend with DynamoDB locking (or S3 native locking with newer versions), it prevents multiple users or pipelines from updating the same state file simultaneously. 
 If a previous operation is interrupted, a stale lock may remain. In that case, we verify that no Terraform operation is still running and then use terraform force-unlock <LOCK_ID> or remove the stale lock entry before retrying.
 
+===================================================================================================================================================================
+
 Most important Files:
 ----------------------------
 1)terraform.tfstate.backup        --> Don't commit to Git there may be sensitive info present 
-When u run apply command --> terraform.tfstate.backup file is an automatically created backup copy of the previous Terraform state file before Terraform updates the current terraform.tfstate file.
+When u run apply command --> terraform.tfstate.backup file is an automatically created backup copy of the previous terraform state file before Terraform updates the current terraform.tfstate file.
 
 Now: In local when u run infra with some changes 
 terraform.tfstate: latest infra information(changed infra info)
@@ -2184,19 +2343,22 @@ terraform.tfstate.backup ---> previous infra information means  before writtenin
 
 Can Terraform use backup automatically? -----> No ❌ Backup is only for recovery.
 
-Example:
+Example :
 state corrupted --> remove that file --> rm terraform.tfstate
 You can manually restore --> cp terraform.tfstate.backup terraform.tfstate  --> so u will get state file with latest infra info 
 
-If ur using remote state that using s3 bucket 
-When you use a remote AWS S3 backend, the local .backup files completely disappear after destroy. Terraform does not create or store a terraform.tfstate.backup file on your local machine or Jenkins server anymore.
+If ur using remote state using s3 bucket 
+When you use a remote AWS S3 backend, the local .backup files completely disappear after destroy. 
+Terraform does not create or store a terraform.tfstate.backup file on your local machine or Jenkins server anymore or s3 bucket automatically 
 Instead, backups are managed remotely by enabling S3 Bucket Versioning. Every time you run terraform apply, AWS automatically preserves your previous state file as an older "version" inside the same S3 bucket.
 For above scenario we need to enable versioning in aws console in bucket manually 
 
 How to pull a backup manually 
+-----------------------------------------
 terraform state pull > my-local-backup.json
-mention this in s3 bucket block 
 
+mention this in s3 bucket block 
+-----------------------------------------
  versioning_configuration {
     status = "Enabled"
   }
@@ -2214,6 +2376,9 @@ resource "aws_s3_bucket_versioning" "state_versioning" {
 Without Versioning Enabled: The new file completely overwrites and deletes the old configuration data forever.
 With Versioning Enabled: AWS S3 leaves the old version exactly where it is, marks it as a "Historical Version", and places the new state file directly on top as the "Current Version".
 
+Using S3 remote for terraform.tfstate --> all backup files will be stored in versions tab in S3 bucket console those are tfstafe.backup files ..we need to identify them using timestamp and last modified thats it in main key that is tfstate file it will have current infrastructure information ...those backup files will be available until bucket is deleted and all ackup files will be there not only last backup file it will have last last backup and go onn 
+
+
 2) .terraform Folder
 .terraform folder is a local working directory created when u run terraform init cmd. It stores like downloaded providers, modules, and backend configuration information(S3+DynamoDB info ) required to run Terraform.
 
@@ -2223,18 +2388,16 @@ Add below line in to ingnore that folder to upload to git repo using .gitignore
 
 Reason: Large size , Machine specific , Can recreate anytime using terraform init
 
-Using S3 remote for terraform.tfstate --> all backup files will be stored in versions tab those are tfstafe.backup files ..we need to identify them using timestamp and last modified thats it in main key that is tfstate file it will have current infrastructure information ...those backup files will be available untim bucket is deleted and all ackup files iwll be there not onlu last backup file it will have last last backup and go onn 
-
 
 3).terraform.lock.hcl (Dependency Lock File)
 -----------------------------------------------------------
 .terraform.lock.hcl is a dependency lock file created when u run terraform init. Basically which acts as a lock on your infrastructure's software dependencies
-It stores the exact aws provider version downloaded and checksum(Cryptographic Hashes ) information that Terraform selected, so every developer or CI/CD pipeline running ur code uses the exact same cloud provider version and modules.
+It stores the exact aws provider version downloaded and checksum(Cryptographic Hashes) information that Terraform selected, so every developer or CI/CD pipeline running ur code uses the exact same cloud provider version and modules.
 
-Basically when u run terraform init without mentioning version in provider block {} Terraform will automatically download the latest available version 
+Basically when u run terraform init without mentioning version specific version & only mentioning like 5 in provider block {} Terraform will automatically download the latest available version in 5 version
 without lock file if you run terraform init today and a teammate runs terraform init next week, they may get the newer version of the AWS provider so we may get issues like breaking changes 
 .terraform.lock.hcl file stops this from happening
-when teamate clones or other running ur code and run terraform init --> terraform first checks whether lock file is there are not if not there it will automatically download some version automatically and create new lock file but if already lock file exists instead of looking for new version on online, it pulls the exact version listed in the lock file and verifies the download against the cryptographic hashes to ensure the code hasn't been altered or tampered with
+when teamate clones or other running ur code and run terraform init --> terraform first checks whether lock file is there or not if not there it will automatically download some version automatically and create new lock file but if already lock file exists instead of looking for new version on online, it pulls the exact version listed in the lock file and verifies the download against the cryptographic hashes to ensure the code hasn't been altered or tampered with
 
 But if u want to new version and u dont want to install lock file version then u need to upgrade
 terraform init -upgrade			-- it downloads the new version instead of lock file version and upate the lock file with newer version number 
@@ -2311,7 +2474,7 @@ Terraform checks:    Is lock file present? ---> YES ---> Use same provider versi
 Example: Today:   AWS Provider latest = 5.80.0
 
 Your lock file : 5.31.0 
-Terraform downloads: 5.31.0   --->  because locked.
+Terraform downloads: 5.31.0   --->  because locked
 
 
 Without lock file ❌ : Team Example (Main Reason)
@@ -2371,8 +2534,8 @@ Interview Answer (4+ years)
 .terraform.lock.hcl is Terraform's dependency lock file created during terraform init. It records the exact provider versions and checksums selected by Terraform. We commit this file to Git so all developers and CI/CD pipelines use the same provider versions, avoiding version conflicts and unexpected behavior. When we want to upgrade providers, we run terraform init -upgrade and commit the updated lock file.
 
 
-Important:
---------------
+Important :
+----------------
 Before we use to do S3 and dynamoDB locking like below 
 Ex:
 terraform {
@@ -2396,10 +2559,10 @@ terraform {
     use_lockfile = true                  #new feature 
   }
 }
-No DynamoDB table is required. Terraform creates and manages a lock file (for example, terraform.tfstate.tflock) in the S3 bucket to prevent concurrent operations.
+Now here No DynamoDB table is required. Terraform creates and manages a lock file (for example, terraform.tfstate.tflock) in the S3 bucket to prevent concurrent operations.
 
 
-What actually happens ---> Suppose Developer-1 runs:
+What actually happens ---> Suppose Developer-1 runs :
 
 terraform apply
 Terraform does:
@@ -2408,7 +2571,7 @@ In S3 bucket
 ----------------
 Both files will be created
 terraform.tfstate    ----> directly in bucket if u want to see clik on key name given in provide and open or download tab 
-terraform.tfstate.tflock   ← Lock file created     ---> in same bucket 
+.terraform.tfstate.lock.info   ← Lock file created     ---> in same bucket 
 terraform.tfstafe.backup ----> same bucket ---> keyname given ---> version tab 
 
 Now Developer-2 runs:
@@ -2435,11 +2598,11 @@ In newer Terraform versions, native S3 state locking using use_lockfile = true i
 
 
 
-terraform init -reconfigure  --> this command tells terraform reinitialize the working directory and configure the backend(s3 bucket details) again without using existing state to the newly configured backend
+terraform init -reconfigure  --> this command tells terraform to reinitialize the working directory and use the backend configuration currently provided(s3 bucket details) without using existing state to the newly configured backend
 ex: lets say i have two environments dev and prod and two buckets for 2 env's now or switching accounts
 i ran terraform init -- in dev environment it configures the details about that backend configuration in s3 bucket and backend connection details now if i run terraform init agian for prod env but it already has dev env details so to ignore them completely and reconfigure the new backend connection 
-
-Suppose your project initially stores Terraform state in one S3 bucket:
+Ex : 
+Suppose initially your backend configuration points to S3 bucket A:
 terraform {
   backend "s3" {
     bucket = "dev-terraform-state"
@@ -2448,7 +2611,10 @@ terraform {
   }
 }
 
-Later, you change the backend configuration to use another bucket:
+run --> terraform init 
+Terraform initializes the backend and stores its backend configuration locally.
+
+Suppose you change the bucket name to bucket B:
 terraform {
   backend "s3" {
     bucket = "prod-terraform-state"
@@ -2456,6 +2622,7 @@ terraform {
     region = "us-east-1"
   }
 }
+Terraform detects that the backend configuration has changed.
 
 Terraform may still have the previous backend configuration cached in its .terraform directory. So run -->   
 terraform init -reconfigure			--> it tells terraform to create new backend connection using new backend configuration instead of using old bucket backend configuration 
@@ -2489,6 +2656,8 @@ Run --> terraform init -migrate-state
 
 This moves the Terraform state from bucket1 to bucket2, not the infrastructure. You should verify that the state is present in bucket2 so Terraform can continue tracking the same infrastructure from the new state location.
 
+-reconfigure = Change backend configuration.
+-migrate-state = Change backend and migrate existing state.
 ===================================================================================================================================================================
 
 Multi-Env approach : 
@@ -2536,11 +2705,11 @@ Scenario:
 we are deploying application to 2 environments that is dev and prod so we have to create 
 mongodb-dev, redis-dev,mysql-dev and ,mysql-prod,mongodb-prod etc.. ec2 instances in both envs etc.... and it should reflect route53 records with mongodb-dev.devopswitharun.online,mongodb-prod.devopswitharun.online etc for both envs
 same code but diff environments using variables
-its better to create diff buckets for 2 env to store state file because we do more testiing in dev to not disturb buckets it better to keep seperate 
+its better to create diff buckets for 2 env to store state file because we do more testing in dev to not disturb buckets it better to keep seperate 
 
 Now in Aws We create two buckets 
-S3 --> create 2 buckets --> create bucket --> give name (daws76s-state-dev) --> create and then create another new bucketwith (daws76s-state-prod) name
-DynamoDB --> create table with name (daws76s-state-dev) and partition kay (LockID) --> create table ---> create 2nd table with (daws76s-state-prod ) and partition kay (LockID)--> create table
+S3 --> create 2 buckets --> create bucket --> give name (daws76s-state-dev) --> create and then create another new bucket with (daws76s-state-prod) name
+DynamoDB --> create table with name (daws76s-state-dev) and partition key (LockID) --> create table ---> create 2nd table with (daws76s-state-prod ) and partition kay (LockID) --> create table
 
 starts with function
   records = [startswith(each.key, "web") ? each.value.public_ip : each.value.private_ip]  
@@ -2548,24 +2717,26 @@ starts with function
   
 
 To Run dev : 
-terraform init -backend-config=dev-backend/backend.tf  --> here im loading dev env backend file 
-terraform plan -var-file=dev-backend/dev.tfvars 
+-----------------
+terraform init -backend-config=envs/dev/backend.tf  --> here im loading dev env backend file 
+terraform plan -var-file=envs/dev/dev.tfvars 
 		-var-file=dev-backend/dev.tfvars  --> if not given it will load default variables
-terraform apply -var-file=dev-backend/dev.tfvars 
+terraform apply -var-file=envs/dev/dev.tfvars 
 
-but now i want to run prod 
-1. terraform init -reconfigure -backend-config=prod-backend/backend.tf	  
+To run in prod :   we need to reconfigure because currently we have dev configiration so 
+--------------------
+1. terraform init -reconfigure -backend-config=envs/prod/backend.tf	  
 								--> we already configured dev so thats y to reconfigure to prod Without it Terraform continues using DEV backend
-2. terraform plan -var-file=prod-backend/prod.tfvars 
-		-var-file=prod-backend/prod.tfvars  --> if not given it will load default variables
-3. terraform apply -var-file=prod-backend/prod.tfvars 
-4. terraform destroy -var-file=prod-backend/prod.tfvars 
+2. terraform plan -var-file=envs/prod/prod.tfvars 
+		-var-file=envs/prod/prod.tfvars  --> if not given it will load default variables
+3. terraform apply -var-file=envs/prod/prod.tfvars 
+4. terraform destroy -var-file=envs/prod/prod.tfvars 
 
 terraform init or plan or apply without mentioning env specific backend file and variables file it takes default variable values those are from variables.tf if u comment there it will propmt for value so u can understand that we didnt mentioned var file while running cmd 
 
 
-2)workspace 
------------------
+2)workspace :
+-------------------
 workspaces allows you to manage multiple environments (like Dev, Stage, and Prod) using the exact same configuration files, but with completely separate and isolated state files
 
 Every Terraform project starts in a default workspace named default.When you create a new workspace,Terraform creates a completely separate directory inside your state backend to track that specific environment’s resources.
@@ -2591,14 +2762,14 @@ Commands:
 In local 
 Before creating the new workspace if u write code by default it will be in default workspace -- terraform workspace show  --- o/p: default
 
-Now we are creating a new workspace called dev --  terraform workspace new dev    -- it will create new workspace called dev and switch to new workspace
+Now we are creating a new workspace called dev -->  terraform workspace new dev  -- > it will create new workspace called dev and switch to new workspace
 when u run terraform init  ---> it will create a directory automatically called ---  terraform.tfstate.d   --- inside that it will create a another new folder with workspace name  -- terraform.tfstate.d/dev/
 terraform plan -- terraform.tfstafe file will appear and go 
 terraform apply -- it will create the infra in dev workspace and create terraform.tfstafe file also 
 
 Now it create another workspace called prod  --> terraform workspace new prod   --> it will create a prod folder inside terraform.tfstate.d  -- now we have two folders/workspaces dev and prod
 Here we dont need to do terraform init because already did before in dev workspace 
-Now terraform apply  -- it will create infra in aws and terraform.tfstate file inside prod folder
+Now terraform apply  -- it will create infra in aws and terraform.tfstate file inside prod folder in --> terraform.tfstate.d/dev/terraform.tfstate
 
 
 In remote backend 
@@ -2664,7 +2835,7 @@ variable "instance_type" {
 }
 
 main.tf 
-ec2 code 
+
 resource "aws_instance" "First ec2 instance" {
   ami           = "ami-0220d79f3f480ecf5"
   instance_type = lookup(var.instance_type, terraform.workspace)
@@ -2675,6 +2846,7 @@ resource "aws_instance" "First ec2 instance" {
 }
 
 provider.tf
+
 terraform {
   required_providers {
     aws = {
@@ -2751,11 +2923,11 @@ This means the Terraform remote state stored in S3 and the checksum stored in th
 
 ===================================================================================================================================================================
 
-Provisioners:
------------------
-Terraform provisioners are used to execute scripts or commands on a local machine or a remote server after infrastructure creation or before destruction
+Provisioners :
+------------------
+Terraform provisioners are used to execute scripts or commands on a local machine or a remote server while infrastructure creation or before destruction
 
-local machine ---> where the terraform apply command is physically running and executing
+local machine ---> where the terraform apply command is physically running
 
 Provisioners are often used for tasks like initializing software, configuring instances, or performing post-deployment setup
 
@@ -2763,11 +2935,11 @@ Why do we need Provisioners?
 1)Suppose Terraform code creates an EC2 instance.
 2)After creation you want to configure like: Install nginx,Create users,Copy files,Execute shell scripts,Register server,Update inventory using provisioners we can do
 
-Terraform's main job is: Infrastructure Provisioning NOT Configuration management ..Configuration management is usually done by: Ansible ,Chef,Puppet..Provisioners are mainly for small bootstrap tasks
+Terraform's main job is : Infrastructure Provisioning NOT Configuration management....Configuration management is usually done by : Ansible, Chef, Puppet..Provisioners are mainly for small bootstrap tasks
 
 
-Real Flow
-------------
+Real Flow :
+---------------
 Without provisioners
 terraform apply ---> EC2 Created ---> Done
 
@@ -2781,9 +2953,9 @@ Types of Provisioners
 3. file
 
 
-1)local-exec 
-----------------
-The local-exec provisioner runs commands/scripts On the local machine/jenkins agent where terraform running / GitHub Actions CI/CD runnuer where terraform apply cmd is running right after a resource is created or destroyed.
+1) local-exec :
+------------------
+The local-exec provisioner runs commands/scripts On the local machine/jenkins agent where terraform running either GitHub Actions or CI/CD where terraform apply cmd is running right after a resource is created or destroyed.
 It is commonly used to integrate Terraform with external scripts, configuration management tools, notification systems, or CI/CD workflows.
  
 flow: Laptop ---> terraform apply ---> Run local command
@@ -2827,7 +2999,7 @@ resource "aws_instance" "ec2" {
     command = "echo ${self.public_ip} >> inventory.ini"
     }
 }	
-i did ---> terraform apply   --> ec2 created with above provisioner 
+first run ---> terraform apply   --> ec2 created with above provisioner 
 now for the same code above i have added another provisioner blocks code 
 
 	provisioner "local-exec" {
@@ -2837,46 +3009,52 @@ now for the same code above i have added another provisioner blocks code
 		command = "echo ansible_user=ec2-user >> inventory.ini"
     }
 	
-Creation-time provisioners run only once - when the resource is first created. if u try to add ro modify provisioner block after resource already created and trying to update the resource it doesn't work those will run either first creation time of resource or destruction time only 
+Creation-time provisioners run only once --> when the resource is first created all provisioner blocks are executed. if u try to add ro modify provisioner block after resource already created and trying to update the resource using terraform apply it doesn't work like above & those will run only either creation time of resource or destruction time only.. if u want to run middle added provisioners u need to destroy resource and run again 
 	
-SCENARIO : without destroy existing resource and adding or updating provisioner blocks in resource block which is already created and running terraform apply to update resource
-terminal shows no changes because provisioner block are executed at the time of first time apply of that resource block...when u add provisions block in middle after resource creation it cannot detect and by default this block Runs during resource creation because we didn't mentioned when = destroy condition
+SCENARIO : without destroy existing resource and adding or updating provisioner blocks in resource block which is already created and running terraform apply to update resource using running apply command doesn't work so terminal shows no changes because provisioner block are executed at the time of first time apply of that resource block...when u add provisions block in middle after resource creation it cannot detect and by default this block Runs during resource creation because we didn't mentioned when = destroy condition
 with destroy and again apply ---> now it can detect 4 blocks and all are executed 
 
 Two things :
---> All provisioner block present in code/resource block are executed at the time of first terraform apply of that resource block but if we add provisioner block after resource creation and re apply to see any changes terraform cannot detect the extra added blocks as new changes and it simply shows the no changes needed      ----> above example 
+--> All provisioner block present in code/resource block are executed at the time of first terraform apply of that resource block but if we add provisioner block after resource creation and re apply to see any changes terraform cannot detect the extra added provisioners blocks as new changes and it simply shows the no changes needed      ----> above example 
 --> In provisioner block i gave a command and if commands fails to run then terraform will mark that resource as failed        ----> below example 
 
 When provisioners perform tasks :
 ----------------------------------------------
-1. Creation_time provisioners ---> by default provisioners defined in terraform file runs at the time of resource creation only but not during updating resource or any other lifecycle
-Ex:
+1. Creation_time provisioners ---> By default Terraform provisioners during resource creation only but they do not detect or run automatically after updating existing resource with new provisioner blocks 
+Ex :
  provisioner "local-exec" {
 		command = "echo ansible_user=ec2-user >> inventory.ini"
     }
 
-If a creation-time provisioner fails, the resource is marked as tainted. A tainted resource, when u run again terraform apply so it will fisrt destroy the tainted resource means semi-configured resource and then it will create new one 
-But u can change this behavior wit ----> on-failure = continue
+What happens if the creation-time provisioner fails?
+If a provisioner fails during creation, terraform marks the resource as tainted. 
+A tainted resource, when u run again terraform apply --> so it will first destroy the tainted resource and then it will create replacement resource & Run its creation-time provisioner again.
+But u can change this behavior wait ----> on-failure = continue
 
-tainted -- meaning it is a semi-configured, broken resource
+tainted -- It means Terraform considers the resource potentially incompletely configured because its creation-time provisioner failed.
 
-2. Destruction_time : Runs during resource deletion we need to mention this explicitly when = destroy means this provisioner block runs before the resource destroyed
+2. Destruction_time : A destroy-time provisioner executes immediately before Terraform destroys the associated resource. We need to mention when = destroy explicitly 
 Ex: 	
 	provisioner "local-exec" {
 		when = destroy
 		command = "echo ansible_user=ec2-user >> inventory.ini"
     }
-If the destroy time provisioner block failes terraform completey stop the destruction process of resource so resource will not be destroyed and stays in running 
-If u remove this bloc before destroy this block will not run obviously
+
+What happens if the destroy-time provisioner fails?	
+If the destroy time provisioner block failes terraform reports and error & terraform completey stop the destruction process of resource...so resource will not be destroyed and stays in running 
+If u remove this block before destroy this block will not run obviously
 
 3. on-failure = continue
-Normally if provisioner fails it will complete abort the creation or destruction of resource and taint the resource and recreates it on the next run but if u define this condition in provisioner block it will ignore the error got and print that error on the terminal instead of stopping the process still it will continue to create the resorce at creation time and destroy the resource at destruction time  
+Normally if provisioner fails it will complete abort the creation or destruction of resource and taint the resource in creation time and recreates it on the next run & completely stopes the destruction if fails but if u define this condition in provisioner block it will ignore the error got and print that error on the terminal instead of stopping the process still it will continue to create the resorce at creation time and destroy the resource at destruction time  
 Ex: 
  provisioner "local-exec" {
     when       = destroy
     command    = "echo 'Removing server' >> cleanup.log"
-    on_failure = continue  # If writing to cleanup.log fails, still delete the instance from AWS!
+    on_failure = continue  								# If writing to cleanup.log fails, still delete the instance from AWS!
   }
+  
+creation-time  --> Continues without tainting due to failure eventhough provisioner fails
+destruction-time --> Continues with resource destruction eventhough provisioner fails
 
 4. on-failure = fail  -- default behavior
 
@@ -2985,8 +3163,8 @@ does not check terraform state lock
 terraform apply -lock=false
 
 
-2) remote-exec
---------------------
+2) remote-exec :
+----------------------
 To execute commands/scripts on the remote ec2 server by logging into resource (ex: EC2) using SSH after resource is created
 
 Flow ----> terraform apply ---> Create EC2 ---> login using into ec2 using SSH (i.e., connection block)---> Execute Linux Commands on remote server
@@ -3043,7 +3221,7 @@ it Runs like : bash install.sh
 
 3. scripts 
 -------------
-We can give list of paths(relative or absolute path) to a loacl scripts file that will be copied to the remote resource and then executed. They are executed in given order 
+We can give list of paths(relative or absolute path) to a local scripts file that will be copied to the remote resource and then executed. They are executed in given order 
 
 inline: The list of commands are hardcoded directly inside your .tf file. No external files are uploaded to the server; it just types them out for you.
 script: The commands live in an external .sh file. Terraform physically uploads that file to the EC2 server first, executes it, and cleans it up.
@@ -3052,7 +3230,9 @@ interview answer:
 Terraform first provisions an EC2 instance to act as the Ansible controller. Then a remote-exec provisioner uses SSH to log in to that EC2 and install's Ansible using the operating system's package manager (for example, dnf on Amazon Linux 2023 or apt on Ubuntu). After Ansible is installed, Terraform or the CI/CD pipeline can invoke ansible-playbook to configure the target servers.
 
 
-3) file Provisioner ----> Copies files or directories from local machine to remote server.
+3) file Provisioner :         
+-------------------------
+Copies files or directories from local machine to remote server.
 
 Example : In Local i have below file  ---> index.html but now i want to Copy that file to remote server
 EC2 --> /var/www/html/index.html
@@ -3065,7 +3245,7 @@ Example:
 Flow ----> Laptop ---> Copy file ---> EC2 remote server
 
 Interview Answer (4+ years)
-Terraform provisioners are used to execute scripts or commands after infrastructure is created or before it is destroyed. There are three main provisioners: 
+Terraform provisioners are used to execute scripts or commands during infrastructure creationor before it is destroyed. There are three main provisioners: 
 local-exec --> which runs commands on the local machine
 remote-exec --> which connects to the remote server using SSH or WinRM and executes commands 
 file provisioner --> which copies files from the local machine to the remote server. 
@@ -3088,8 +3268,8 @@ Why companies avoid Provisioners
 -----------------------------------------------
 HashiCorp itself recommends avoiding heavy use of provisioners.
 
-Reason:
-Terraform is an Infrastructure as Code Tool NOT an Configuration Management Tool and Provisioners are not idempotent like Ansible and Terraform cannot track what happened inside provisioners if provisioner execution fails it terraform marks as resource failed.
+Reason :
+Provisioners are not idempotent like Ansible and Terraform cannot track what happened inside provisioners if provisioner execution fails it terraform marks as resource failed.
 
 Example : yum install nginx ----> runs every time with provisioners
 
@@ -3176,12 +3356,12 @@ We typically use depends_on to ensure all required resources, such as EC2 instan
 
 Diff bw terraform_data and null resource
 null_resource
-To run local-exec provisioners we use null_resource but for this we need to download extra provider plugin called hashicorp/null from the registry during initialization.
-In null_resource we can only run the script using provisioners but u couldn't store and pass dynamic data 
+To run provisioners we use null_resource but when u use this it wil download extra provider plugin called hashicorp/null from the registry during initialization.
+In null_resource we can only run the script/commands using provisioners but u couldn't store and pass dynamic data 
 In null_resource, if you wanted to force a script to re-run, you had to use a complex argument called triggers = { ... }
 
 terraform_data
-terraform_data is built-in feature of the core Terraform binary. Introduced frim 1.4 versioin and It requires zero external provider download and provides advanced native capabilities like tracking dynamic data payloads directly through its input and output attributes, and cleaner lifecycle management via triggers_replace."
+terraform_data is built-in feature of the core Terraform binary. It requires zero external provider support and provides advanced native capabilities like tracking dynamic data payloads directly through its input and output attributes, and cleaner lifecycle management via triggers_replace.
 In this we can store the data(like calculated string or list or map) in a input attribute an terraform saves this directly in your state file and exposes it via the output attribute.
 In terraform_data, this was replaced with triggers_replace. It explicitly accepts a list of values. The moment any value in that list changes, Terraform instantly destroys and recreates the terraform_data block, which forces any internal provisioner scripts to fire again.
 
@@ -3194,7 +3374,7 @@ resource "terraform_data" "app_version" {
 # You can now read that stored payload anywhere using '.output'			-- access like this 
 resource "aws_ecr_image" "app" {
   repository_name = "my-app"
-  image_tag       = terraform_data.app_version.output # Reuses the stored value
+  image_tag       = terraform_data.app_version.output              # Reuses the stored value
 }
 
 Complete Example:
@@ -3255,7 +3435,7 @@ resource "null_resource" "configure_server" {
 flow -->  What happens internally?
 Step 1 Run : terraform apply ----> Terraform starts.
 Step 2 Ec2 will be created but The EC2 is still : Booting Linux,Starting SSH service,Initializing cloud-init and It is not ready for SSH to connect .
-Step 3 Terraform creates Route53. and DNS is ready 
+Step 3 Terraform creates Route53 and DNS is ready 
 Step 4 Terraform reaches
 resource "time_sleep" "wait_for_ec2"
 depends_on = [
@@ -3275,8 +3455,8 @@ Step 5: After 60 seconds Terraform executes
 resource "null_resource" "configure_server"
 because
 depends_on = [
-time_sleep.wait_for_ec2,
-aws_route53_record.web
+	time_sleep.wait_for_ec2,
+	aws_route53_record.web
 ]
 Checks Both are complete.
 
@@ -3302,9 +3482,10 @@ Is time_sleep always used in companies?
 In enterprise projects, teams usually prefer: Cloud-init/User Data for initial bootstrapping.
 CI/CD pipelines (Jenkins, GitHub Actions, Azure DevOps) that wait until the instance is healthy before triggering Ansible.
 Ansible retry mechanisms (wait_for_connection, retries, delays) instead of a fixed sleep.
+
 For example, in Ansible:Ansible retry mechanisms (wait_for_connection
 - name: Wait for SSH
-  wait_for_connection:
+  ansible.builtin.wait_for_connection:
     timeout: 300
 This is generally better than sleeping for a fixed 60 seconds because the playbook proceeds as soon as the server is actually ready.
 
@@ -3325,34 +3506,33 @@ Ansible configuration can only do when after creation of server with terraform s
 when u intergrate terraform with ansible u can get end to end automation so u can integrate this two tools using provisioners
 
 we can also  create server with ansible but it does not have state file feature terraform has it 
-use of state --> lets say we have created ec2 in aws aws and it is recorded in state file so if u run again apply command terraform compares the desired state and tfstafe file content + aws console check existing or not if existing it wont create no changes if resource not present it will create 
+use of state --> lets say we have created ec2 in aws and it is recorded in state file so if u run again apply command terraform compares the desired state and tfstafe file content + aws console check existing or not if existing it wont create no changes if resource not present it will create 
 without state 
 lets say we have created ec2 in aws and state file is not there terraform doesnt know info what is present in aws and what to create/udate/delete so if u run again apply command it will create ec2 even it already present
 
-local exec only run once while resource creation  if u want to run again u need to destroy resources and do apply again
+local exec only run once while resource creation if u want to run again u need to destroy resources and do apply again
 we can also use provisioners for triggering mails and others system and alerts
 
-creation time --> this local-exec will run at the time of servver creation
-destroy time --> it will run at the time of destroying the resource like below 
+creation time --> this local-exec will run at the time of server creation
+destroy time --> it will run at the time of before destroying the resource like below 
 ex:
-	when : destroy  		---> only run this provision at the time of destroy time
-	on-failure: continue ---> continue means next provision also run even one provision fails
-	on-failure: fail	         ---> it will not execute another provisioners once one provison failed	
+	when = destroy  		  ---> only run this provision at the time of destroy time
+	on-failure = continue ---> continue means next provision also run even one provision fails
+	on-failure = fail	         ---> it will not execute another provisioners once one provison failed	
 	
 ex: 
 insdie resource block
   provisioner "local-exec" {
-    command = "echo ip address is ${self.private_ip} > inventory"  --> ip address will be save to inventory so ansible can pict that and configure server
+    command = "echo ip address is ${self.private_ip} > inventory"                                   --> ip address will be save to inventory so ansible can pick that and configure server
   }
-remote-exce --> it will run inside the server u created 
-to run inside server 
+remote-exce --> it will run inside the server u created for that
 1)u should connect to server 
 2)then u can run anything inside the server
 
 we can write multiple provisioners it will execute one by one  
 
 
-First understand the problem : Suppose Terraform created an EC2 instance But now you want to do something inside that EC2, such as Install Java , Install Docker , Install Nginx , Create a user , Download application , Start a service -->to manage this tasks we use user_data or provisioners 
+First understand the problem : Suppose Terraform created an EC2 instance But now you want to do something inside that EC2, such as Install Java , Install Docker , Install Nginx , Create a user , Download application , Start a service --> to manage this tasks we use user_data or provisioners 
 
 User Data is a bootstarp script that AWS EC2 executes automatically when the instance starts for the first time/at immediately after start.     (Ex: user_data = file(install.sh) --> this )
 local-exec --> whatever given commands of script files run where Terraform(terraform apply) is running. It doesn't SSH into the EC2.
@@ -3395,7 +3575,7 @@ Each application requires same code --------------> EC2,Security Group,IAM Role,
 
 Example :
 -------------
-Without modules, you may duplicate the same Terraform code writing same code in diff folders 
+Without modules --> you may duplicate the same Terraform code writing same code in diff folders like below 
 
 catalogue/  	---> ec2.tf,sg.tf,iam.tf
 cart/   			---> ec2.tf,sg.tf,iam.tf
@@ -3409,8 +3589,8 @@ modules/
         outputs.tf etc...
 		
 		
-In companies, a common architecture is:
------------------------------------------------------
+In companies, a common architecture is :
+-------------------------------------------------------
 Central Infrastructure Modules Repository
 
 modules/
@@ -3432,7 +3612,8 @@ roboshop-stage
 roboshop-prod
 
 Interview answer for 4+ years experience
-Terraform modules are reusable collections of Terraform configurations used to standardize and avoid duplication of infrastructure code. In our projects, we created reusable modules for common infrastructure components such as VPC, EC2 instances, security groups, IAM roles, and other AWS resources. The root module passed environment-specific inputs to child modules through variables, and child modules exposed required resource information through outputs. We maintained shared modules in version-controlled repositories and pinned module versions so changes could be tested in lower environments before being promoted to production. This improved code reuse, consistency, maintainability, and standardization across environments.
+Terraform modules are reusable collections of Terraform configurations used to standardize and avoid duplication of infrastructure code. In our projects, we created reusable modules for common infrastructure components such as VPC, EC2 instances, security groups, IAM roles, and other AWS resources. 
+The root module passed environment-specific inputs to child modules through variables, and child modules exposed required resource information through outputs. We maintained shared modules in version-controlled repositories and pinned module versions so changes could be tested in lower environments before being promoted to production. This improved code reuse, consistency, maintainability, and standardization across environments.
 
 
 project structure :
@@ -3522,7 +3703,7 @@ now users through Internet access request flows through --> interner gateway -->
 Interview Answer for 4+ Years Experience
 A VPC is a logically isolated virtual network in AWS where we deploy and control our application resources. 
 --> In our environments we designed custom VPC with non-overlapping CIDR ranges and multiple Availability Zones for high availability. 
---> We created public subnets for internet-facing load balancers and NAT Gateways, private application subnets for EC2 or EKS workloads, and isolated database subnets for RDS. 
+--> We created public subnets for internet-facing load balancers and NAT Gateways, private subnets for EC2 or EKS application workloads and isolated database subnets for RDS. 
 --> Internet Gateways provided direct internet connectivity for public resources, while NAT Gateways provided controlled outbound IPv4 internet access for private workloads. 
 --> We managed routing using separate public and private route tables, enforced resource-level security through stateful Security Groups and subnet-level controls through NACLs where required, and used VPC endpoints to privately access AWS services and reduce NAT traffic. 
 --> For connectivity across multiple VPCs and on-premises environments, we used VPC Peering, Transit Gateway, Site-to-Site VPN, or Direct Connect depending on the scale and requirements. 
@@ -3562,7 +3743,7 @@ Four octets means a sequence of 32 bits divided into four distinct 8-bit groups 
 
 Octete  ---> An octet is a unit of digital information consisting strictly of 8 bits.
 					 Each 8-bit group can hold values from 0 to 255 in decimal form (or 00000000 to 11111111 in binary).
-					  An IPv4 address is 32 bits long total, which equals 4 octets.
+					 An IPv4 address is 32 bits long total, which equals 4 octets.
 
 Why 255 instead of 2^8 = 256 means 
 The range is 0 to 255 simply because computers start counting at 0 instead of 1					 
@@ -3589,7 +3770,7 @@ This allows resources within this subnet to have public IP addresses and accept 
 Bi-directional (Inbound + Outbound)
 Application Load Balancers (ALBs), Nginx Proxies, Bastion Hosts
 
-A public subnet is a subnet whose route table has a route to an Internet Gateway (IGW).
+A public subnet is a subnet whose route table has a route to an Internet Gateway (IGW)
 Example: 0.0.0.0/0 → IGW.
 Resources such as a public-facing ALB can be placed in public subnets.
 Important: Public subnet doesn't mean every resource inside it is accessible from the internet.
@@ -3597,7 +3778,7 @@ Important: Public subnet doesn't mean every resource inside it is accessible fro
 2. Private subnet: network which are completely isolated from direct internet access (i.e., inbound access) and communicate external internet(i.e., outbound access) via NAT gateway
 To allow backend applications and databases to securely pull external things like installing packages or software updates or patches we route their outbound traffic through a NAT Gateway
 Outbound Only (Blocks unauthorized inbound)
-Backend Applications and Databases and NAT gateway deployed in public subnet
+Backend Applications and Databases in private subnet and NAT gateway deployed in public subnet
 
 VPC
 ├── Public Subnet
@@ -3614,7 +3795,7 @@ VPC
 
 
 2. What makes a subnet public or private?
-The subnet's route table determines whether the subnet is public or private.The name does not matter. You can name a subnet: public-subnet or any name but if its route table does not have a route to an Internet Gateway, it is not actually a public subnet.
+The subnet's route table determines whether the subnet is public or private. The name does not matter. You can name a subnet : public-subnet or any name but if its route table does not have a route to an Internet Gateway, it is not actually a public subnet.
 
 Public subnet ---> A subnet is considered as public when its associated route table contains a route to an Internet Gateway. 
 Ex:
@@ -3629,7 +3810,7 @@ Private Route Table
 Destination       Target
 10.0.0.0/16       local
 
-Here there is no: 0.0.0.0/0 → Internet Gateway  --> Therefore resources cannot directly communicate with the internet through an IGW.
+Here there is no : 0.0.0.0/0 → Internet Gateway  --> Therefore resources cannot directly communicate with the internet through an IGW.
 
 But private servers sometimes need internet access to download packages etc..
 Ex
@@ -5916,3 +6097,9 @@ terraform refresh  ---> It refreshes the state file with the current information
 terraform plan -refresh-only --> 
 To apply the refreshed state:
 terraform apply -refresh-only
+
+What is the difference between Terraform workspaces and separate state files?
+How do you migrate Terraform state from local to S3 without recreating infrastructure?
+
+terraform fmt -recursive
+terraform init -migrate-state

@@ -3,42 +3,47 @@ decentralised/distributed vs centralised
 
 
 when starting shell script :
-----------------------------
+-----------------------------------
 GIT :
 -------
-Git is a distributed version control system used to track source code changes, collaborate with multiple team/developers, and manage application code efficiently and it maintains the version history and merging and branching etc...
-It supports branching, merging, conflict resolution, rollback, and distributed development workflows, making it a foundational tool in DevOps and CI/CD environments.
+Git is a distributed version control system that helps us to track source code changes, collaborate with team members efficient and maintain version history. In our project, Devops Engineers work on separate feature branches and raise pull requests for code reviews. After approval, changes are merged into the main branch, which triggers our CI/CD pipeline for build, code quality analysis and deployment. We also use Git to resolve merge conflicts, revert unwanted changes and maintain release history.
+It supports branching, merging, conflict resolution, reverting changes and maintaining code history. In DevOps, we use Git to manage application code, infrastructure code and CI/CD pipeline configurations.
+,
 
 
 Real Example
-Suppose  :5 developers working on same application
-Git helps : merge code collaboratively ,track changes,resolve conflicts,rollback issues
+Suppose  : 5 developers working on same application & Each developer creates a separate feature branch from main branch 
+Git helps the team:
+1. Work independently using feature branches.
+2. Track who changed which files and when.
+3. Merge completed code through pull requests.
+4. Resolve conflicts when developers modify the same code.
+5. Revert unwanted changes when issues occur.
 
 Git Architecture :
 -----------------------
-Working Directory  	--> Where developers write/modify files in local machine
+Working Directory  	--> Where we create, modify or delete files in our local machine & these are called unstaged changes 
        ↓
-Staging Area       		--> when we do git add . --> files will come to this staging area (Temporary area before commit.) -- files color changes from red to green after this command 
+Staging Area       		--> when we do git add . --> selected files will come to this staging area (Temporary area before commit where you select changes that should go into the next commit) -- files color changes from red to green after this command & You can still modify a file after staging it.
        ↓
-Local Repository   --> Local Repository Stored in: .git directory. whe we do git commit files will come to this  Local Repository
+Local Repository      --> Local Repository Stored in : .git directory. when we do git commit -- git stores committed snapshots & files will come to this Local Repository which stores in .git directory
        ↓
-Remote Repository  --> git push -- push the code to the central repo like github,bit bucket
+Remote Repository  --> git push -- push the code to the central/sghared repo like github,bit bucket
 
 
-it is a popular decentralised version control system 
+it is a popular decentralised version control system features 
 version control 		--> Maintain multiple versions of code so lets say some issue happened in latest version code in that case we can easily roll back to old version by using version tags
 track changes 			--> we can see who did changes and why they did and what they changed 
 collaborate  				--> can collaborate will multiple team mates/ team 
 review the changes --> our team members or managers will review and approve the changes then it will merged to main code 
+
 security 						--> we cant keep the code changes in employees laptops so that we store in online
 branching and merging 	--> lets say we have a code in prodution and it is live so we cant change/deploy the code without testing so we push code to differnet branch and test and will update/deploy the latest version in prodution if all are good
 prodution	 				--> main branch code and will create a new branch from master and change and push the code and test(development environments) and deploy(prod env) if all are good
 
 
-
-
 Version Control : we can maintain multiple versions of code 
-Lets say some issue occured in latest version of code in production. In this case: we can easily rollback/switch back to older version  of code which is already stable using Git history.
+Lets say some issue occured in latest version of code in production. In this case we can easily rollback/switch back to older version of code which is already stable using Git history.
 Git maintains:commit history,code versions,snapshots of changes
 
 Track Changes
@@ -50,6 +55,18 @@ Collaboration
 Multiple developers can work on same project simultaneously using Git.
 Git helps:✅ collaborate safely,✅ avoid overwriting code,✅ merge changes efficiently
 Without Git: ❌ team collaboration becomes very difficult.
+
+Review Changes
+Before merging code into main/master branch:✅ team members/reviewers/managers review the code changes.
+Usually done through: Pull Requests (PR) and Merge Requests (MR)
+After approval:
+✅ code gets merged into main branch.
+This improves: code quality,security,stability
+
+Branching
+Suppose production application is already live.
+We should NOT directly modify production/main branch code because: ❌ it may break live application.
+So developers: create separate feature/hotfix branch,implement changes,test changes,raise pull request,merge to production main branch after validation
 
 Backup 
 Git acts as code backup system.Code stored in remote repositories like: GitHub,GitLab,Bitbucket
@@ -63,17 +80,6 @@ We should not keep application code only in developers laptops.
 Git repositories provide:✅ centralized secure storage,✅ access control,✅ audit tracking,✅ backup & recovery
 Only authorized users can: clone,push,merge code.
 
-Branching
-Suppose production application is already live.
-We should NOT directly modify production/main branch code because: ❌ it may break live application.
-So developers: create separate feature/hotfix branch,implement changes,test changes,raise pull request,merge to production main branch after validation
-
-Review Changes
-Before merging code into main/master branch:✅ team members/reviewers/managers review the code changes.
-Usually done through: Pull Requests (PR) and Merge Requests (MR)
-After approval:
-✅ code gets merged into main branch.
-This improves: code quality,security,stability
 
 Production Workflow:
 --------------------
@@ -94,10 +100,8 @@ Production Workflow:
 
 
 Distributed Version Control
-Git is called distributed version control system because:
-✅ every developer has complete repository copy locally.
-So developers can:work offline,commit locally,maintain full history
-
+Git is called distributed version control system because : 
+Every developer has complete repository copy locally so they can work offline,commit changes locally,maintain full history in local.
 
 | File         | Purpose               |
 | ------------ | --------------------- |
@@ -107,30 +111,39 @@ So developers can:work offline,commit locally,maintain full history
 
 Centralized (CVCS) vs Distributed(DVCS) version control system :
 -------------------------------------------------------------------------------------
-
 Centralized  -- SVN tool 
-1. In local computer we will only have working copy but not total local repo which containts total proj in centralised VC
-2. We have to perform operations like commit, update, revert, merge, or branching directly on the remote server from working copy and can see history on remote server and pull and push changes 
-3. we always need internet connectivity to work with this like committing and view past logs and cannot commit code ,cannot create branches etc..
-4. If some thing happens to the main central server or goes down then there is no local backup and cannot continue work and the entire team's history is lost and they have to take backup separetely (Single Point of Failure)
-5. In a Centralised system, you change a file and commit it directly to the server.
+
+Def : 
+In a centralized version control system, there is one central server that maintains the repository and its version history. Developers have a working copy on their local machines.
+
+1. In local computer we will only have working copy but not complete local repo which containts the entire proj in centralised VC
+2. We have to perform operations like commit, update, revert, merge, or branching directly on the remote server from working copy.
+3. we always need internet connectivity to commit and view history and cannot commit code,cannot create branches etc.. in offline u can only edit the files otherthan that u cant do anything 
+4. If central server goes down then there is no local backup and cant do server dependent works and entire team's history is lost and they have to take backup separetely (Single Point of Failure)
+5. Changes are committed directly to the central repository.
 6. In Centralised system will have Pessimistic Locking -- Lock-Modify-Unlock model  -- If Developer A editing a file currently, they lock the file on the central server and Developer B cannot edit that file until Developer A unlocks it. This prevents conflicts but slows down speed.
 
 
 Distributed  -- Git tool 
-1. When you clone a project, you get the complete remote repository copied onto your hard drive as a Local Repository (including all historical logs, branches, and versions).
-2. We can perform operations like commit and merge or revert happens locally b/w working copy and local repo so remote repo is not involved in this stage and remote repo comes in picture when u want to push ur changes and pull other's updated code that is push , pull and fetch 
-3. In this version we can work even in without internet that is offline like committing , check diff's an historyor logs and create new branches and only requires internet when u want to push or pull or fetch
+
+Def : In a distributed version control system, every developer gets a complete local copy of the repository, including its commit history and branches.
+
+1. When you clone a project, you get the complete remote repository copied onto your local (including all history, available branches, and versions).
+2. We can perform operations like commit and merge or revert happens locally so remote repo is not involved in this stage and remote repo comes in picture when u want to push or pull/fetch ur changes 
+3. In this version we can work even in without internet that is offline like committing , check diff's an history or logs and create new branches and only requires internet when u want to push or pull or fetch
 4. If some this happens to the main central server or goes down every single developer will have identical copy of remote repo i.e., backup(i.e.,local repo) any team member can simply upload their local repository to a new server, and the project is fully restored
-5. In a Distributed system, your file moves through three distinct zones on your local computer before it even reaches the remote server like Working Directory(where u edit and add and remove code ), Staging Area (Index)(we use git add command so what changes we wanted to commit to local) and Local repo (Once you run git commit, the snapshot is permanently saved into your local .git history database)
-6. In Distributed we have Optimistic merging -- Git allows everyone to edit the exact same file at the exact same time offline in their local repos.if they push the code git uses merge concept to merge changes and if multiple evelopers edit the same line then it will show the merge conflict at that time it pauses merge and ask for manual merge or edit the conflict
+5. In a Distributed system, your file moves through three distinct zones on your local computer before it even reaches the remote server like 
+		1. Working Directory(where u edit and add and remove code ), 
+		2. Staging Area (Index)(we use git add command so what changes we wanted to commit to local) and 
+		3. Local repo (Once you run git commit, the snapshot is permanently saved into your local .git history database)
+6. In Distributed we have Optimistic merging -- Git allows everyone to edit the exact same file at the exact same time offline in their local repos.if they push the code git uses merge concept to merge changes and if multiple developers edit the same line then it will show the merge conflict at that time it pauses merge and ask for manual merge or edit the conflict
 
 
-Pessimistic locking  : prevents conflicts by allowing only one developer to modify a locked file at a time. The typical workflow is lock, modify, commit, and unlock.
+Pessimistic locking  : One developer locks a file before modifying it, preventing other developers from modifying that locked file through the locking mechanism. The typical workflow is 
 		LOCK → MODIFY → COMMIT → UNLOCK
-Optimistic merging : Multiple developers can work simultaneously. If their changes are in same line conflict will be created, we'll resolve the conflict later and if there is no conflict git merges automatically to code
+		
+Optimistic merging : Multiple developers can work simultaneously on the same file in local. If their changes are in same line conflict will be created, we'll resolve the conflict later and if there is no conflict git merges automatically to code
 		CLONE → MODIFY → COMMIT → PUSH → MERGE → RESOLVE CONFLICT IF NEEDED
-
 
 Authenticating to repository:
 --------------------------------------
@@ -149,38 +162,52 @@ Host github.com
 
 location of private key --> /d/softwares/keygeneration/devops-sshkey
 
-commands:
----------------
+commands :
+----------------
+Basic Git commands :
+-----------------------------
 git init                                                          		 ------> Initializes a new Git repository by creating a hidden .git directory that stores all version history and repository metadata.
-git status 											 	      		------> shows the current state of the repository, including modified files, staged files, untracked files, and the current branch status.
-git add . /git add <file name>                  		------> Moves all modified and new files or specific file from the Working Directory to the Staging Area, preparing them for commit.
+git status 											 	      		------> 	Shows modified, staged, untracked files and current branch information.
+git add . /git add <file name>                  		------> Moves all modified and new files or specific file to the Staging Area, preparing them for commit.
 git config --global user.name "username"   ------> Configures the Git username globally, which is recorded as the author of commits.
 git config --global user.email "emailid"  		------> Configures the Git email globally, which is associated with commit history.
 git commit -m <commit msg>     					------> Creates a new commit by saving the staged changes into the local repository along with a commit message.
 																						A Git commit object contains the snapshot of files, author information, timestamp, parent commit reference, and commit message, uniquely identifying a version of the project.
-HEAD  																------> HEAD is a pointer that references the currently checked-out branch and its latest commit.
+																						
+HEAD  																------> HEAD is a pointer that tells Git which commit or branch you are currently working on. Here HEAD normally points to the latest commit on <branch name>
+
+Remote repository command :
+-----------------------------------------
 git remote add origin <http url> 					------> Adds a remote repository named origin, allowing the local repository to communicate with a remote repository like GitHub.
-git remote set-url origin <ssh url> 				------> Updates the URL of an existing remote repository, commonly used to switch from HTTPS to SSH authentication.
-
-git push  															------> Uploads local commits from the local repository to the remote repository.
-or git push origin <branch name>                 ------> Pushes a specific local branch to the corresponding branch in the remote repository.
-git push -f or --force origin <branchname>  ------> Forcefully updates the remote branch by overwriting its history with the local branch history. It should be used carefully as it can overwrite others' work.
+git remote set-url origin <http url> 				------> Updates the URL of an existing remote repository, commonly used to switch from HTTPS to SSH authentication.
+git remote -v                 									------> Displays the configured remote repository in local along with their fetch and push URLs.
+git clone <http url>                                          ------> Downloads a complete copy of remote repository into local, including all branches, commits, and history.
 
 
-git remote -v                 									------> Displays the configured remote repositories along with their fetch and push URLs.
-git clone <http url>                                          ------> Downloads complete repository. or Downloads a complete copy of remote repository into local, including all branches, commits, and version history.
-git pull                                                                ------> Downloads the latest changes from the remote repository and automatically merges them into the current local branch/code. It is equivalent to git fetch + git merge.
+Push, Pull and Fetch commands :
+--------------------------------------------
+git push  															------> Uploads local commits from the local repository to the configured remote repository.
+git push origin <branch name>                 		------> Pushes a specific local branch to the corresponding branch in the remote repository.
+git push -f or --force origin <branchname>  ------> Forcefully updates the remote branch & can overwriting its history with the local branch history. It should be used carefully as it can overwrite others' work.
 
-git branch related:
-------------------------
-git branch <branch name>        						------> Creates a new branch from the current branch without switching to it.
-git checkout -b <branch name>                    ------> Creates a new branch and immediately switches to new branch 
-git branch                                                          ------> Lists all local branches in the repository and highlights the currently active branch.
+git pull                                                                ------> Fetches the latest changes from the remote repository and automatically merges them into the current local branch/code. 
+																						It is equivalent to ==> git fetch + git merge
+																						Important: git pull = git fetch + integration
+
+git branch related :
+-------------------------
+git branch <branch name>        						------> Creates a new branch without switching to it
+git checkout -b <branch name>                    ------> Creates and immediately switches to new branch 
+git branch -d feature-login								------> Deleting the feature branch (&does not delete the commits that are already part of Main's history.)
+git branch                                                          ------> Lists all local branches and highlights(*) the currently active branch.
 git branch -M <branch name>                       ------> Used to rename current branch name forcefully (-M = Move/Rename branch forcefully) and Even if target branch already exists: ✅ rename happens forcefully.
+Difference:
+- -m = Rename branch, refusing to overwrite an existing target branch.
+- -M = Force the rename if the target branch exists.
 
-git checkout<branch name>                          ------> Switches from the current branch to another existing branch/already created branch.
+git checkout <branch name>                         ------> Switches to an existing branch/already created branch.
 git switch <branch-name>                             ------> Switches to an existing branch. It is the modern alternative to (git checkout) for branch switching.
-git merge <branch-name> 							   ------> Integrates/merges changes from the specified branch into the current branch while preserving commit history.
+git merge feature 							   				------> merges feature branch changes into the current branch while preserving commit history.
 
 
 Quick Interview Closing Statement
@@ -189,9 +216,11 @@ Git workflow: Working Directory → Staging Area (git add) → Local Repository 
 
 
 git fetch related :
-------------------
-git fetch --> Downloads latest changes from remote repository but does NOT merge into local branch code.
+-----------------------
+git fetch or git fetch origin --> Downloads latest changes from remote repository but does NOT merge into local branch code.
 
+Scenario 1 :  
+----------------
 Step 1: Assume GitHub has one repository. This is the code in GitHub.
 
                 GitHub (Remote Repository)
@@ -204,15 +233,14 @@ Step 2: You clone the repository
 
 git clone <repo-url>
 
-Git creates two things on your machine.
+Git creates two things on u loca :
+- main: Your local branch, where you work and commit changes.
+- origin/main: A remote-tracking branch. It represents Git's last-known view of the remote main branch.
 
 in ur laptop we have like below 
 
-Local Branch                 Remote Tracking Branch
-
-main  ----------------->     		origin/main
-   |                          						  |
-A ----- B ----- C          			A ----- B ----- C
+Local main:          A ---- B ---- C
+Remote-tracking:     A ---- B ---- C
 
 Notice carefully. You now have
 main → your working branch
@@ -221,59 +249,67 @@ origin/main → Git's copy of what exists in GitHub
 Many beginners think origin/main is another branch they created. No. It is just Git's reference to the remote branch.
 
 
-Step 3: Another developer pushes code
-
-Suppose another developer pushes to
+Step 3: Another developer pushes code in github
 
 GitHub : A ---- B ---- C ---- D
 
-Your laptop still has
+Your laptop main & ref origin/main still has old code 
 
 main : A ---- B ---- C
 origin/main : A ---- B ---- C          =============> You don't know about commit D yet.
 
-Step 4: Run git fetch
+Step 4: Run git fetch origin
 
-git fetch ----> Git contacts GitHub. Downloads latest information.
+git fetch origin                  ----> Git contacts GitHub. Downloads latest information.
 
-Now LOCAL MACHINE
-main : A ---- B ---- C
+Now in local machine 
+main 			  : A ---- B ---- C
 origin/main : A ---- B ---- C ---- D
 
-Notice Only origin/main changed. 
-Your main didn't change. That is why fetch is safe.
+Notice carefully :  Only origin/main changed. Your main didn't change. That is why fetch is safe.
 
-Step 5: Compare
+Step 5: Compare file contents using diff 
 
 git diff main origin/main ---->  Git shows Only commit D is new.
 or
 
-git log main..origin/main   ---> Shows commitid and author and message so You can inspect before accepting it.
+git log main..origin/main --oneline   ---> Shows commitid and author and message so You can inspect before accepting it.
 
-Step 6: Merge   If everything looks good
+Step 6: Merge If everything looks good
 
 git merge origin/main
+
 Now 
 main : A ---- B ---- C ---- D
 origin/main : A ---- B ---- C ---- D                 ----------> Both become same.
 
+Scenario 2 : Now suppose YOU also made a commit
+When u clone u have 
+main       : A ---- B ---- C
+origin/main: A ---- B ---- C
 
-Now suppose YOU also made a commit
-
+Now u make ur changes & committed using == git add & git commit So Git creates a new commit called X
 main : A ---- B ---- C ---- X
 origin/main : A ---- B ---- C
 
-Someone else pushes
-GitHub : A ---- B ---- C ---- D
+Notice:
+- X exists only in your local repository.
+- You haven't pushed X to GitHub.
+- origin/main still points to C.
 
-Now Fetch ---> git fetch
+Meanwhile Developer B modifies a different Terraform file and pushes commit D to GitHub.
+GitHub now looks like : A ---- B ---- C ---- D
 
-gives
+Your laptop doesn't automatically know about D. Your local repository still looks like:
+main       : A ---- B ---- C ---- X
+origin/main: A ---- B ---- C
 
-main : A ---- B ---- C ---- X
+Now execute Fetch ---> git fetch origin 	===> Commit D is added in local git ref main 
+
+main			  : A ---- B ---- C ---- X
 origin/main : A ---- B ---- C ---- D
 
-Now you have two different histories.
+Imp : Now you have two different histories.
 
             X
            /
@@ -283,12 +319,52 @@ A --- B --- C
 
 Now Git cannot simply move forward.
 
-You must git merge origin/main or git rebase origin/main			
+We have 2 options 
+Option 1: Resolve using git merge		
 
+git switch main
+git merge origin/main
+
+What happens is ===> Git combines both histories and creates a merge commit
+
+				 X -----------\
+				/          		 \
+A -- B -- C           		 M
+				\          		 /
+				 D -----------/
+				 
+main       		: A ---- B ---- C ---- X ---- M
+origin/main	: A ---- B ---- C ---- D
+Now 
+git push origin main    ---> GitHub receives the merge commit M
+
+Option 2: Resolve using git rebase
+Instead of merging, you can use:
+
+git switch main
+git rebase origin/main
+
+What happens internally 
+Git takes your local commit X, temporarily moves it aside, updates your branch to D, and reapplies your changes on top of D.
+
+Before rebase:
+				X
+				/
+A -- B -- C
+				\
+				D
+
+
+After rebase:
+A -- B -- C ---- D ---- X'	
+
+Because Git creates a new commit with D as its parent, rather than keeping X's original parent C.
+
+Now push  ---> git push origin main
+
+Important: Rebase rewrites commit history. Be careful when rebasing commits that have already been shared with other team members.
 
 Real Company Workflow
-
-This is what happens every day.
 
 Developer A
       |
@@ -321,9 +397,11 @@ git merge origin/main = Copy the snapshot changes into my working branch.
 Before Fetch
 main            → old code
 origin/main     → old code
+
 After Fetch
 main            → old code
 origin/main     → latest remote code
+
 After Merge
 main(our main)  → updated latest code
 
@@ -333,24 +411,73 @@ Why Fetch Is Safer --> Because: ✅ developers can review code changes before me
 Git Merge Conflict
 Occurs when same lines modified by multiple developers.Git asks manual resolution
 
-git log --> Shows commit history.
-git log --oneline --graph --all --> Check Difference Between Local & Remote
+
+MERGE vs REBASE 
+
+merge  
+1. Git Merge combines changes from the target branch (main) and your feature branch. it will create new merge commit & without changing the existing feature branch commit history  
+Git combines:
+- Commit D: Changes made by the other developer.
+- Commits X and Y: Your feature branch changes.
+	Process : 
+		git fetch origin
+		git switch <feature branch ur wgorking>
+		git merge origin/main   
+2. Git Merge preserves the feature branch & target branch original commit history..ur feature branch commits are not recreated but combining feature branch commits it will create new commit 
+3. Commit history is non-linear 
+
+rebase
+1. Git Rebase takes your local commit X & Y, temporarily put it aside, updates your branch with history to D (updated commit from target branch), and reapplies your feature commits X & Y on top of D
+	Process : 
+		git fetch origin
+		git switch <feature branch ur wgorking>
+		git rebase origin/main
+2. It rewrites ur feature branch commits ids history because it will apply ur feature branch commits on top of new commit which is pulled from repository So ur feature branch commits get new id 
+3. The commit history is in linear position
+
+Command	Real-world use :
+-------------------------------------
+git log    											--> Shows commit history
+git log --oneline  							--> shows commit history in one line
+git log --oneline --graph --all 		--> Visualizes commit history across branches
+
+git diff												--> Compare working directory changes with staging.
+git diff --staged								--> Review staged changes before committing.
+git stash											--> Temporarily save uncommitted changes.
+git stash pop									--> Restore stashed changes and remove the stash entry if successful.
+git cherry-pick <commit-id>		--> Apply a specific commit to the current branch.
+git revert <commit-id>				--> Create a new commit that reverses an earlier commit.
+
+git reset --soft HEAD~1				--> Undo the last commit but keep changes staged.
+git reset --hard HEAD~1				--> Move the branch back one commit and discard associated working/staged changes.
+git fetch --all									--> Fetch updates from all configured remotes.
+git reflog										--> View recent movements of HEAD and branch references.
+git branch -d f<branch>				--> Delete a merged local branch.
+git tag v1.0.0									--> Create a release tag.
+
+git fetch origin								--> Downloads remote updates without integrating them
+git log main..origin/main --oneline			--> Shows commits present remotely but not in local main
+git log origin/main..main --oneline			--> Shows local commits not present in origin/main
+git diff main origin/main								--> Compares file contents
+git log --oneline --graph --all						--> Visualizes commit history across branches
+git merge origin/main									--> Integrates remote-tracking branch into current branch
+git rebase origin/main								--> Reapplies current branch commits on top of origin/main
+git push origin main										--> Pushes local main commits to the remote
+
+git rebase --abort 										--> Cancels the ongoing rebase process and restores your branch to its state before the rebase started
+git rebase --continue  									--> Continues the rebase process after resolving conflicts and staging the corrected files using git add
+git merge --abort 
 
 
+Git Internals : 		---> Git internally stores data using objects.
+------------------
+Blob – Stores file content ---> Blob (Binary Large Object) stores the actual content of a file as blob object 
+Important:
+- Blob stores file content.
+- Blob does not store filename & directory structure.
+- Git identifies the Blob using its object hash.
 
-
-
-
-
-
-
-
-
-
-Git Internals
-----------------
-Blob ---> Stores actual file content (file.txt). Git stores it as a Blob.
-Tree ---> Stores directory structure.
+2. Tree – Stores directory structure ---> Tree object stores the directory structure and references to the files and subdirectories.
 Ex: 
 	Project
 		src/
@@ -358,19 +485,20 @@ Ex:
 		pom.xml
 		Tree remembers folder hierarchy.
 
+Important:
+- Tree stores filenames.
+- Tree stores file permissions/modes.
+- Tree references Blob objects for files.
+- Tree references other Tree objects for subdirectories.
 
-
-
-
-
-
-
-
-
-
-
-
-
+3. Commit – Stores snapshot information   ---> A Commit object points to a root Tree and stores metadata about that snapshot.
+It contains:
+- Author information.
+- Committer information.
+- Commit message.
+- Timestamp information.
+- Parent commit reference(s).
+- Root Tree reference.
 
 
 while creating a repo in proj 
@@ -385,7 +513,7 @@ sha code 40 characters -- universal unique if for the content like for every com
 
 echo "Hi this from git hub" ---> get some commit id 
 if u change the content commit id will change 
-for same content commit id will not change where ever u run in world and who ever run not only single persong if even multiple people run same command the commit id will be same
+for same content, commit id will not change where ever u run in world and who ever run not only single person if even multiple people run same command the commit id will be same
 echo "Hi this from GITHUB"
 even if add or remove content character or line etcc commit id will be changed 
 
@@ -397,22 +525,11 @@ git cat-file <commitid > -p   ---> u will get all the info like msg and who comm
 echo "Hi this from git hub" | git hash-object--stdin  --> it will print hash commit id 
 
 
-git log --oneline 
 
+Merge startegies :
+------------------------
 
-
-
-
-
-
-
-
-merge vs rebase 
-
-Merge startegies:
-----------------------
-
-When a Pull Request (PR) is approved, there are generally three merge strategies used in Git platforms like GitHub and Azure DevOps:
+When a Pull Request (PR) is approved, there are generally three merge strategies used in platforms like GitHub and Azure DevOps:
 
 1)Create a Merge Commit (Merge)
 2)Rebase and Merge
@@ -420,12 +537,9 @@ When a Pull Request (PR) is approved, there are generally three merge strategies
 
 1)create a merge :
 
-when ur mergiing content from feature branchto main branch it will create and extra commit always that will have two parents so that it can have the complete history
-merge will preserve the complete history  it is like chain structure 
+when u merge content from feature branch to main/target branch it will create an extra merge commit always & that Merge commit will have two parents..so that merge will preserve the complete history.
 
 if u have two parents then it is megre commit 
-
-
 
 1) Create a Merge Commit (Merge)
 ------------------------------------------------
@@ -434,101 +548,83 @@ This is the default and safest strategy.
 How it works:
 
 Main
-
 A ---- B ---- C
-
-              \
+					\
 Feature        D ---- E ---- F
 
-1) we have already 3 commits in main branch and we have created a feature branch from main so u will get A ---- B ---- C so now we are commiting to feature branch multiple times it creates  D ---- E ---- F
-so the development is done and we raised a pr by selecting create a merge option once approved and merged to main it will create a extra merge 
+1) we have already 3 commits in main branch ( A ---- B ---- C) now we created a feature branch from main & we created 3 (D ---- E ---- F)..so the development is done and we raise a pr by selecting create a merge option once approved and merged to main it will create a extra merge 
 
-A ---- B ---- C -------- M
-              \         /
-Feature        D ---- E ---- F  commit 
+A ---- B ---- C --------------- M
+					\        				/
+Feature        D ---- E ---- F  			commits
 
-remain exactly the same. same commit id's forwared or whatever to main  branch along with new merge commit -------- M which is created by git Git only creates called merge commit 
-
-Characteristics:
-
-✅ Creates an extra merge commit.
-
-✅ Original commit IDs remain unchanged.
-
-✅ Preserves complete branch history.
-
-✅ Easy to understand who worked on which feature.
-
-History looks like a tree/branch structure.
-
+D,E,F commits remain exactly the same & new merge commit will be create & same commit id's forwared or whatever to main branch along with new merge commit -------- M which is created by git Git only creates called merge commit 
 
 Merge Commit has two parents
+One parent points to 			---> Main last commit  (i.e., C)
+Another parent points to 	---> Feature Branch last commit (i.e., F)
 
-One parent points to ---> Main
-Another parent points to ----> Feature Branch
+Characteristics :
 
-That's why Merge Commit has two parent commits.
+✅ Creates an extra merge commit.
+✅ Original commit IDs remain unchanged.
+✅ Preserves complete branch history.
+✅ We can see individual feature branch commits.
+✅ History looks like a tree/branch structure
 
 Advantages
+✔ Preserves complete history 
+✔ Easier debugging 
+✔ Easy to rollback an entire feature 
+✔ Good for large teams
 
-✔ Preserves complete history ✔ Easier debugging ✔ Easy to rollback an entire feature ✔ Good for large teams
-
-Disadvantages ---> History becomes complex.
+Disadvantages ---> History becomes complex when multiple branches are merged & Too many merge commits can make Git log harder to read
 
 Example
 
-       D---E---F
-      /         \
-A---B---C--------M
+				D---E---F
+			   /         	  \
+A---B---C-----------M
 
 Many branches make Git log harder to read.
 
 
-2) Rebase and Merge
----------------------------
-Instead of creating a extra Merge Commit, Git moves feature branch commits on top of latest Main branch commits.
+2) Rebase and Merge :
+------------------------------
+Instead of creating a extra Merge Commit, Git reapplies the feature branch commits on top of latest Main branch commits.
+
+Important points
+1. If your feature branch contains three commits, Rebase and Merge normally adds three new commits to main, not one.
+2. The original three commit IDs are not preserved on main.
+3. The new commits contain the same intended changes, subject to conflict resolution.
+4. There is no merge commit with two parents.
+5. Rebase and Merge is useful when we want linear history while still maintaining individual feature commits.
 
 Suppose Before Rebase
 
 Main :  A ---- B ---- C
-
 Feature : A ---- B ---- D ---- E ---- F
 
 Git first rebases Feature onto Main.
 
 A ---- B ---- C ---- D' ---- E' ---- F'        --> D' ---- E' ---- F'   when u merge commit ids of feature branch will be rewrited and new commits/commit ids will be there in main branch 	
 
-D ---- E ---- F --> these are old commit in featire branch -- thos will no longer available 
+D ---- E ---- F --> these are old commits in featire branch -- those will still visible 
 
-Git creates
-
-D'
-
-E'
-
-F'
-
-with new commit IDs.This is called History Rewriting.
+Git creates --> D' , E' , F' ===> with new commit IDs. This is called History Rewriting.
 
 Characteristics
-
-❌ No Merge Commit.
-
-✅ Linear history.
-
-A → B → C → D → E → F    -- with new commit ids 
-
-looks like everything happened one after another.
+1. No Merge Commits are created 
+2. Feature branch commits are re-applies on top of main branch commit basically rewriting the history 
+3. Original feature branch commit ids will be changed & new id's are generated
+4. creates Linear history  (A → B → C → D' → E' → F')    -- with new commit ids 
 
 Advantages
-
-Cleaner history , Easy to read Git log , Preferred in many projects
+Cleaner &  linear git history , Easy to read Git log , No additional merge commits 
 
 Disadvantages
-
-History rewritten and Commit IDs change/new 
-
-Should not rebase shared/public branches because other developers may already be working on the original commits.
+History rewritten and Commit IDs change 
+Can create problems if other developers are already working with the original commits.
 
 | Merge                      | Rebase                   |
 | -------------------------- | ------------------------ |
@@ -540,59 +636,66 @@ Should not rebase shared/public branches because other developers may already be
 | Safe for shared branches   | Avoid on shared branches |
 
 
-
-
-
-
 no extra commit will be created 
 
 lets say before rebase pr i have 3 commits to feature branch and created a pr -- using rebase merged into main --- so now those 3 commit id will not forward to main instead those commit id will be changed/rewrited to new commits and added to main branch
 
-but in merge --> extra commit id will be created along with 3 commit id thos commit ids will not change same commit id will be added to main branch commit but it just creates an extra commit 
+but in merge --> extra commit id will be created along with 3 commit id those commit ids will not change same commit id will be added to main branch commit but it just creates an extra commit 
 
 another in rebase if u see commit it will be seen like linear development happend there is no chain structure like merge but in merger there will be chain strucuture and also it contains 2 parents 
 
-it will not preserver the hostory but   when u do rebase pr merged into main branch commit id's will be rewrited/altered i.e., creates new commit ids 
+it will not preserver the history but when u do rebase pr merged into main branch commit id's will be rewrited/altered i.e., creates new commit ids 
 in github
-IN branch policies u can --- select require linear hostory option -- at that time we cannot use merge and squash u must use rebase pr merged to main
+IN branch policies u can --- select require linear history option -- at that time we cannot use merge and squash u must use rebase pr merged to main
 
 
-3) Squash and Merge
-----------------------------
+3) Squash and Merge :
+------------------------------
 
 Suppose Feature branch has ---> D --> E --> F  = Three commits.
 
-Git combines everything into one single commit.
+Instead of adding all three commits individually to main, Git combines all the changes into one single commit.
+
+Before:
+Main:       A ---- B ---- C
+									  \
+Feature:                 	   D ---- E ---- F
+
+Ex : Suppose a developer made 60 commits while developing one feature. We don't necessarily want all 60 individual commits in the main branch history. So we select Squash and Merge.
 
 Result
 A ---- B ---- C ---- G
 
-where G  will always be a NEW commit ID and added on top of main branch commits -----> it contains all changes from D E F  and we cannot see D --> E --> F  commit ids in main branch 
+where G  will always be a NEW commit ID and added on top of main branch latest commit -----> it contains all changes from D E F and The original individual commits D, E and F are not preserved as separate commits in main's history.
 
-Characteristics : Only one commit reaches Main.
+Characteristics : 
+Combines multiple feature commits into one commit.
+Only one commit reaches Main & that too it is new commit id & commit history is linear 
+Individual feature commits are not visible in main's commit history.
 
-Advantages : Simple history , Easy to read and One feature = One commit
-
-Disadvantages : Original commit history is lost.
+Advantages 		: Simple history , Easy to read and One feature = One commit & Avoids unnecessary intermediate commits in main.
+Disadvantages 	: Individual feature commit history is not preserved in main & Individual commits cannot be reverted separately from main because they were squashed into one commit.
 
 Cannot know intermediate commits.
 
-Ex lets say developer did 60 commits if u do above 2 merge and rebase those 60 will be added to main branch history that it will be not goodd so we do sqash to one commit 
+
 
 
 What is the difference between Merge and Rebase?
 
 Answer:
 
-"Merge combines one branch into another by creating a merge commit, preserving the complete branch history and keeping the original commit IDs unchanged. Rebase, on the other hand, rewrites the commit history by replaying feature branch commits on top of the target branch, resulting in new commit IDs and a clean linear history without a merge commit. Merge is generally preferred for shared branches because it preserves history, while rebase is useful for keeping the commit history clean before merging."
+Merge combines changes from one branch into another by creating a merge commit, preserving the complete branch history and keeping the original commit IDs unchanged. 
+Rebase, on the other hand, rewrites the commit history by reapplying feature branch commits on top of the target branch, resulting in new commit IDs and a clean linear history without a merge commit. 
+Merge is generally preferred for shared branches because it preserves history, while rebase is useful for keeping the commit history clean before merging.
 
-A Git commit ID is a SHA hash calculated from the commit's content, parent commit, author, timestamp, and metadata. During a rebase, the parent commit changes because the commits are replayed on top of a different base branch. Since the parent is part of the hash calculation, Git generates new commit IDs."
+A Git commit ID is a SHA hash calculated from the commit's content, parent commit, author, timestamp, and metadata. During a rebase, the parent commit changes because the commits are replayed on top of a different base branch. Since the parent is part of the hash calculation, Git generates new commit IDs.
 
 
 
 SCENARIO:
 --------------
-in rebase concept --- in main branch i have 3 commit and created feature branhces of two developers 1 and 2 now developer 1 complted code and created a rebase and approved and merged so creates a new commit id on top of main branch ryt but in developer 2 has only 3 commits from main branch if do the he will get error e=ryt at that time what will happen
+in rebase concept --- in main branch i have 3 commits and two developers 1 and 2 created feature branches now developer 1 completed code and created a rebase and approved and merged so creates a new commit id on top of main branch ryt but in developer 2 has only 3 commits from main branch if do the he will get error ryt at that time what will happen
 
 The answer is Yes, Developer 2 cannot directly merge after Developer 1 has rebased and merged.
 
@@ -610,7 +713,6 @@ A ---- B ---- C
                 \
                  D2 ---- E2
 Developer 1 and Developer 2 both started from commit C.
-
 
 Developer 1 uses Rebase & Merge ---> Developer 1 raises a PR ---->  Git performs git rebase main Nothing changes because Main hasn't changed yet.
 
@@ -664,10 +766,10 @@ Now during --->  git rebase origin/main
 
 Git stops and says ----> CONFLICT (content):   because both modified the same lines in same file . Developer 2 resolves the conflict manually. then git add, commit and push 
 
+resolve conflicts & then do below commands 
 git add .
-git rebase --continue ---> Git continues replaying remaining commits.
-git push --force-with-lease    -->because rebase changed commit IDs.
-
+git rebase --continue 				--> Git continues replaying remaining commits.
+git push --force-with-lease     --> because rebase changed commit IDs.
 
 Visual Timeline : 
 Main
@@ -702,7 +804,7 @@ Developer 1 already merged using Rebase. Developer 2 has an old branch. What sho
 
 Answer:
 
-"Developer 2 should first synchronize the feature branch with the latest Main branch by running git fetch origin followed by git rebase origin/main. During the rebase, Git replays Developer 2's commits on top of the updated Main branch. If conflicts occur, they are resolved manually using git add and git rebase --continue. Since rebase rewrites commit history and creates new commit IDs, Developer 2 must push the updated branch using git push --force-with-lease before completing the Pull Request."
+"Developer 2 should first synchronize the feature branch with the latest Main branch by running git fetch origin followed by git rebase origin/main. During the rebase, Git replays Developer 2's commits on top of the updated Main branch. If conflicts occur, they are resolved manually and then using git add and git rebase --continue. Since rebase rewrites commit history and creates new commit IDs, Developer 2 must push the updated branch using git push --force-with-lease before completing the Pull Request."
 
 conflicts occur only when changes overlap.
 
@@ -716,7 +818,7 @@ If both modified the same lines or related history, Git pauses with a merge conf
 
 
 REBASE VS MERGE 
-if u are using rebase option use sqash and rebase so ---. 60 commits added to/creates to siingle commit id and that will be added on top of main branch 
+if u are using rebase option use sqash and rebase so ---> 60 commits added & creates to single commit id and that new commit id will be added on top of main branch commits
 
 
 When to use which strategies:
@@ -725,13 +827,13 @@ so history preserves
 
 The answer depends on the team's Git strategy and workflow. Let me explain with real-world scenarios.
 
-Branch types:
----------------
-Main branch i s---- long live branch  --> production code 
-feature branch is(New features) --- short live branch once our code merged to main this branch is not required and even we can delete at the time of pr merge there wil an option u can select 
-Develop --> Integration branch
-Release ---> Testing before Production
-hotfix  -->Urgent production fixes
+Branch types :
+-------------------
+Main branch is									---> long live branch  --> production code 
+feature branch is(New features) 	---> short live branch once our code merged to main this branch is not required and even we can delete at the time of pr merge there wil an option u can select 
+Develop 											---> Integration branch
+Release 												---> Testing before Production
+hotfix  												---> Urgent production fixes
 
 whatever we need to deploy in production because of bugs -- we call them as Hotfix branch because immeadiately we need to solve the bug and push to main branch in production
 
@@ -741,17 +843,13 @@ Code is same across all environments but the configuration is diff ex : database
 
 Developers task and Devops engineer does not involved but we discuss all the things like process-- branching strategy etc.. based on that we can do some settings on github repo's 
 ----------------------
-Developer push the code t Azure devops/git anf that will be merged to main branch in dev ----> we trigger pipeline for Devenv in CIT 1 there it will be like build and check sonarqube code quality,qyality gates and etc... and then take approva to deploy once it is good in CIT1 we deploy that code in SIT 1 Env thsis is for tester they will test all the things and rises bugs and they assign those bugs to associate once all fixed at the time of release we merge/sync that code with prod main branch and release if bugs found we will resolve them ASAP and deploy to DEV(CIT1) then directly push the code to prod and take the approvals  instead of SIT,UAT PRE-PROD only for Prod bugs like emergency defects  and every month there will be release 
+Developer push the code to github and that will be merged to main branch in dev ----> we trigger pipeline for Dev env in CIT 1 there it will be like build and check sonarqube code quality,qyality gates and etc... and then take approva to deploy once it is good in CIT1 we deploy that code in SIT 1 Env thsis is for tester they will test all the things and rises bugs and they assign those bugs to associate once all fixed at the time of release we merge/sync that code with prod main branch and release if bugs found we will resolve them ASAP and deploy to DEV(CIT1) then directly push the code to prod and take the approvals  instead of SIT,UAT PRE-PROD only for Prod bugs like emergency defects  and every month there will be release 
 
 CIT1 -- SIT1(QA) --> UAT --> PRE-PRO --> PROD 
 
-Branching Strategy:
-------------------------
-
-
-Suppose you have a banking application.
-
-There are 20 developers.
+Branching Strategy :
+---------------------------
+Suppose you have a banking application. There are 20 developers.
 
 Main
 │
@@ -764,104 +862,37 @@ Main
 Every developer works on a separate feature branch.
 
 Strategy 1: Merge Commit
-Used When
-Large Enterprise Companies
-Banking Projects
-Insurance
-Healthcare
-Government Projects
+Used When Large Enterprise Companies Banking Projects , Insurance ,Healthcare ,Government Projects
 
 because they need
+Complete Audit History , Rollback , Compliance , Traceability
 
-Complete Audit History
-Rollback
-Compliance
-Traceability
-
-Every feature has
-Merge Commit
-Branch History
-Complete Audit
+Every feature has Merge Commit & Branch History & Complete Audit
 
 Strategy 2: Rebase
 
-Used when
-
-History should be clean.
-
-Example
-
-Open Source Projects
-
-Small Teams
-
-Libraries
-
-Microservices
-
-Startups
-
+Used when History should be clean.
+Example : Open Source Projects
+Small Teams Libraries , Microservices , Startups
 
 History becomes ----> A-B-C-D-E ------> Very easy to read. Looks like one person developed everything.
 
 
-Strategy 3: Squash Merge
+Strategy 3: Squash Merge 
+Suppose developer has done 10 commits & Manager doesn't want 10 commits to be visible on Main.
 
-Very common nowadays.
-
-Suppose developer commits
-
-Fix
-
-Again Fix
-
-Again Fix
-
-Again
-
-Small Bug
-
-Formatting
-
-Sonar Fix
-
-Review Fix
-
-Final Fix
-
-10 commits.
-
-Manager doesn't want
-
-10 commits
-
-in Main.
-
-So Git combines
-
-10 commits
-
-↓
-
-1 commit
+So Git combines 10 commits ---> 1 commit
 
 History
-
 Feature Login Completed
-
 Very clean.
 
 
 What about Azure DevOps?
-
 Azure DevOps supports
-
 ✓ Merge
-
 ✓ Squash Merge
-
 ✓ Rebase
-
 ✓ Fast Forward
 
 Team Lead decides.
@@ -869,46 +900,9 @@ Team Lead decides.
 What happens in Capgemini?
 
 Suppose you're working for Standard Chartered Bank.
-
-Developer creates
-
-feature/login
-
-↓
-
-Commit
-
-↓
-
-Push
-
-↓
-
-Pull Request
-
-↓
-
-Reviewer reviews
-
-↓
-
-Azure DevOps Pipeline
-
-Maven
-SonarQube
-Unit Test
-Security Scan
-
-↓
-
-Approval
-
-↓
-
-Merge
+Developer creates ---> feature/login  ---> Commit ---> Push ---> Pull Request ---> Reviewer reviews ---> Azure DevOps Pipeline ---> Maven , SonarQube , Unit Test , Security Scan ---> Approval ---> Merge
 
 In many enterprise projects, Merge Commit is chosen because complete history must be preserved for audits and troubleshooting. Some teams may choose Squash Merge if they want a cleaner main branch while still using pull requests.
-
 
 My Recommendation for Your Experience (Capgemini / DevOps 4+ Years)
 
@@ -932,217 +926,227 @@ This answer demonstrates both practical project experience and knowledge of alte
 
 
 FAST-FORWARD MERGE :
--------------------------------
-Fast Forward Merge happens when the target branch (usually main) has not received any new commits after the feature branch was created. Instead of creating a extra merge commit on top of main branch commits , Git simply moves the main branch pointer forward to the latest commit of the feature branch. i.e., --> it will add the commits in feature branch as it is on top of main branch with out changeing commit id 
+---------------------------------
+Fast Forward Merge happens when the target branch (usually main) has not moved ahead with any new commits after the feature branch was created that are missing from the feature branch.
+So Instead of creating a extra merge commit on top of main branch commits, Git simply moves the main branch pointer forward to the latest commit of the feature branch (i.e.,)it will add the commits in feature branch as it is on top of main branch with out changing their commit id's 
+
+Because Main now points to latest commit of feature branch, all the commits before last commit (including D and E) automatically become part of Main's history
+Both branches contain the same commit history.
+
 
 Simply :
- it will add the feature branch commits/commit id's on top of main branch commits without changing/rewriting.creating new commit id of feature branch and even without creating the extra merge commit on top of main branch 
+It will add the feature branch commits/commit IDs on top of main branch latest commit without changing or rewriting commit ids and without creating an extra merge commit on top of main branch.
  
+Why is it called "Fast Forward" ====> Git simply moves the pointer of the main branch forward with feature branch commits. 
+	No Extra merge commit. 
+	No history rewriting. 
+	No conflict (if no new changes exist on main).
  
- Why is it called "Fast Forward" ====> Git simply moves the pointer of the main branch forward. No merge commit. No history rewriting. No conflict (if no new changes exist on main).
- 
- Main
- A ---- B ---- C
- 
- Developer creates feature branch
+Main ==> A ---- B ---- C
+Now Developer creates feature branch from main 
 
-                 D ---- E
-                /
+					  D ---- E
+					 /
 A ---- B ---- C
 
-Developer completes work. Meanwhile, Nobody has committed anything to Main.
+Developer completes work & he has create commits D & E in feature branch. Meanwhile Nobody has committed anything to Main means still main points to commit C 
 
-scenario 1: Nobody has committed anything to Main.
---------------
-Main is still
+scenario 1 : Nobody has committed anything to Main.
+---------------
+Main still points at commit C 
 
-A ---- B ---- C
+Main ==> A ---- B ---- C
 
 Now execute
 git checkout main
 git merge feature-login
 
-Git notices : Main is directly behind Feature (A ---- B ---- C). So instead of creating a extra merge commit, Git simply moves Main pointer to feature branch commits 
+Git notices : Main is directly behind Feature (A ---- B ---- C). So instead of creating a extra merge commit, Git simply moves Main pointer to feature branch latest commit.
 
 Result :  A ---- B ---- C ---- D ---- E
 
-Characteristics : ✅ No Merge Commit ✅ Commit IDs remain same ✅ No history rewriting ✅ Linear history ✅ Very fast
+After a Fast-Forward Merge, the same commits (D and E) are part of both Main and Feature branches, with the same commit IDs.
 
-Advantages
+Characteristics : 
+✅ No Merge Commit 
+✅ Commit IDs remain same 
+✅ No history rewriting 
+✅ Linear history 
+✅ Very fast
 
-Simple history,Easy to understand, No unnecessary Merge Commit, Cleaner Git log
+Advantages : Simple history,Easy to understand, No unnecessary Merge Commit, Cleaner Git log
 
 Disadvantages
-Branch history is lost and Later you cannot easily identify
-
-Which commits belonged to Feature Branch? Everything appears as if it was directly committed into Main.
+The merge history does not show a separate merge point.
+Later, it may be difficult to identify which commits belonged to a particular feature branch just by looking at the main branch history.
 
 Merge vs Fast Forward
 ------------------------------
 Normal Merge
-              D ---- E
-             /
-A ---- B ---- C -------- M
+					  D ------ E
+					 / 			\
+A ---- B ---- C --------- M
 
-Creates
-
-Merge Commit M
-
-History preserved.
+Creates extra Merge Commit  --> M
+Preserves original commits and branch history.
 
 Fast Forward Merge
 A ---- B ---- C ---- D ---- E
 
-No Merge Commit.
-
-Just moves Main pointer.
+No extra Merge Commit.
+Just moves the Main pointer forward.
+Original commit IDs remain the same.
 
 
 When Fast Forward is NOT Possible
 
-scenario 2: some body has committed something to Main.
+scenario 2 : 		some body has committed something to Main
+---------------
+Developer creates feature branch at starting from main
 
-Developer creates feature branch at starting 
+					     D ---- E
+					    /
+A ----- B ----- C
 
-                 D ---- E
-                /
-A ---- B ---- C
-
-Meanwhile another developer commits
-
-Main is not same at teh time developer clones commit added by another developer 
+Meanwhile another developer commited X & Main is not same at the time developer clones & commit added by another developer 
 
 A ---- B ---- C ---- X
 
-Now history becomesfor developer
+Now history becomes for developer
 
-                 D ---- E
-                /
-A ---- B ---- C
-                \
-                 X
+                      D ---- E (feature-login)
+					 /
+A ---- B ---- C ---- X (main)                  
 				 
 
-Now Main and Feature have diverged/different. Git cannot simply move pointer. Fast Forward is impossible in this scenario. Git must : Create Merge Commit or Rebase first.				 
+Now Main and Feature have diverged/different commit histories. So Git cannot simply move pointer to the feature branch because the feature branch does not contain the latest Main commit X.
+Fast Forward is impossible in this scenario. 
 
+Git must : 
+1. Create Merge Commit  
+2. Rebase the feature branch first & merge	 
 
+If we use Merge :  Here it will create an extra merge commit M
+git checkout feature-login
+git merge main
+
+Result :
+						D ------ E
+				     /        	      \
+A ---- B ---- C ---- X --- M
+
+If we use Rebase:
+git checkout feature-login
+git rebase main
+
+Result : A ---- B ---- C ---- X ---- D' ---- E'
+
+D & E commit are reapplies on the last commit of main so the commit ids changed(D' & E') and history rewrited  & No merge commit is created.
 
 Real Company Example
 -------------------------------
+Example 1: 
 Developer 1 ----> Creates feature-login
 
-Developer finishes in 20 minutes.
+Developer finishes in 20 minutes. Nobody committed anything to Main.
 
-Nobody committed anything to Main.
+Azure DevOps ---> Fast Forward Merge ---> Main simply points to the latest commit of the feature branch.
 
-Azure DevOps ---> Fast Forward Merge ---> Main simply points to latest commit.
-
-Another Example
+Example : 2
 
 Developer 1 : feature-login
-Developer 2 : feature-payment ---> Developer 2 merges first to main. Main changes. Developer 1 now cannot Fast Forward.
-Developer 1 has to do 
-Git needs : Merge Commit or Rebase.
+Developer 2 : feature-payment ---> Developer 2 merges first to main. Main changed with Developer 2 commit. Developer 1 now cannot Fast Forward because he doesnt has latest commit 
 
-
-IMPORTANT:
------------------
-Fast Forward is possible only when main branch is not commited anything so that developer can create this jusy main branch pointer poits to feature branch commits 
-
-Main : A -- B -- C
-
-A -- B -- C-- D -- E 
-
- D -- E  --> feature branch commits 
-
-Now if somebody commited soe thing in main branch so developer doesnt has that commit related info so main branch is already moved to some commit id at that time Fast forward is not posible so he has to either merge approach or rebase approach 
-
-A -- B -- C-- X 
-
-now developer has  A -- B -- C- main branch commmits so un feature branch he had  D -- E so now main branch is move to X so this approach not possible 
-
-A -- B -- C-- X -- D -- E -- F (F -- extra merge commit if he uses merge approach ) and if he uses rebase just feature branch will be rewrites that commits to new ids and added on top of main branch 
-
+Developer 1 now cannot directly Fast Forward if their feature branch does not contain Developer 2's latest commit.
+Developer 1 has to do:
+- Merge Main into feature-login, or
+- Rebase feature-login on top of Main.
 
 
 Interview Question
 Interviewer: When does Fast Forward Merge happen?
 
-Answer:
-"Fast Forward Merge happens when the target branch has not received any new commits after the feature branch was created. Since there is no branch divergence, Git simply moves the main/target branch pointer to the latest commit of the feature branch without creating a merge commit. This results in a clean linear history while preserving the original commit IDs."
+Answer :
+Fast Forward Merge happens when the target branch not updated with any new commits after the feature branch was created. 
+Since there is no branch divergence, Git simply moves the main/target branch pointer to the latest commit of the feature branch without creating a merge commit. 
+This results in a clean linear history while preserving the original commit IDs.
 
 One Important Point (Often Asked)
 
 You might wonder:
 If Fast Forward doesn't create a Merge Commit, how do we force Git to create one?
 
-Use:  git merge --no-ff feature-login ------> This forces Git to create a merge commit even when a fast-forward merge is possible.
+Use :  
+git merge --no-ff feature-login 			===> This forces Git to create a merge commit even when a fast-forward merge is possible.
+git merge --ff-only feature-login		===> This allows Git to perform only a fast-forward merge. If fast-forward is not possible, Git will stop instead of creating a merge commit.
+
+no-ff 			==> no fast forward
+--ff-only 		==> only fast forward dont allow other methods 
+
+Important interview point to remember : 
+Fast-forward depends on the commit history, not simply on whether somebody committed to Main after the feature branch was created. If Main has advanced but the feature branch already contains those new Main commits, fast-forward may still be possible.
 
 
+Merge Conflict :
+---------------------
+what is conflict ?
+A merge conflict happens when Git finds changes that it cannot automatically combine between two branches.
 
-Merge Conflict:
---------------------
-
-what is conflict "?
-
-when u get ---> if git finds diff code changes in the same line number 
+For example, when two developers modify the same line with different values, Git may not know which change should be kept.So it create a merge conflict
 
 Why does Merge Conflict happen?
+Git can automatically merge changes if they don't overlap or conflict with each other.
 
-Git can automatically merge changes only if they don't overlap.
-
-Suppose
+Ex 1: Suppose
 Developer 1 changes  ----> String name = "Arun";
 Developer 2 changes  ----> String city = "Hyderabad";
 
-These are different lines Git merges automatically.
+These are different lines. Git can merge them automatically.
 
-
-Now suppose on same line 
+Ex 2: Now suppose both developers edited same line of code
 
 Developer 1 changes -----> String name = "Arun";
 Developer 2 changes -----> String name = "Kumar";
 
-Same line. Git doesn't know Which one is correct ---> So it stops. This is called Merge Conflict
+Same line with different changes. Git doesn't know Which one is correct ---> So it stops and asks the developer to resolve the conflict. This is called Merge Conflict
 
-Ex:
-Developer 1 Changes line ---> String name = "Arun";
+Ex :  Actual content in file ===> String name = "RAM";
+
+Now Developer 1 Changes ==>  String name = "Arun";
+
+Commited     --> git commit -m "Updated username"
+Pushes 			--> git push origin main	
+
+changes are merged  into main.
+
+Now Developer 2 : Meanwhile Developer 2 has already made changes from the older version data(String name = "RAM") ----> String name = "Kumar";
 
 Commits --> git commit -m "Updated username"
-Pushes --> git push and Merged into Main.
 
+Now Developer 2 tries to pull the latest changes because Developer 1 has already pushed changes to Main.
+Both developers started with the same previous code, but Developer 1 committed and pushed first. Developer 2's local code does not yet contain Developer 1's latest changes.
 
-Developer 2
-Meanwhile Changes ----> String name = "Kumar";
+Command ===>	git pull origin main
 
-Commits
-git commit -m "Updated username"
-
-Now tries pull because if there is any lates changes it will fetch because both developers takes the code at same time with same commits but developer 1 committed and pushed alread those changes where not there in developer 2 but developer also changing same line 
-
-git pull ---> Git says Auto-merging UserService.java
-
+ERROR : 
+Auto-merging UserService.java
 CONFLICT (content): Merge conflict in UserService.java Automatic merge failed.
-
 What Git shows
 
-Git modifies the file.
-
+Git modifies the file and adds conflict markers.
 Example
 
 <<<<<<< HEAD
-String name = "Arun";
-=======
 String name = "Kumar";
->>>>>>> feature-branch
+=======
+String name = "Arun";
+>>>>>>> origin/main
 
-<<<<<<< HEAD    --> Current branch (main )
-
+<<<<<<< HEAD    --> Current branch version data (main )
 =======          ---> seperator 
+>>>>>>> origin/main ---> Incoming branch
 
->>>>>>> feature-branch ---> Incoming branch i.e., feature branch 
-
-How to Resolve --> Developer 2 has to solve this manually by cintacting developer 1 and they both have to decide what should be there  so then 
+How to Resolve --> Developer 2 has to solve this manually by contacting developer 1 if needed. Both developers have to decide what should be there.
 
 String name = "Arun Kumar";
 
@@ -1150,21 +1154,30 @@ Removes
 <<<<<<<
 =======
 >>>>>>>
-Now save.  then git add and git commit and push 
+Now save. 
 
-If Rebase ----> git rebase --continue =====> Git continues replaying commits.
+If it is a Merge:
+git add UserService.java
+git commit -m "Resolved merge conflict"
+git push origin main
+
+If it is a Rebase:
+git add UserService.java
+git rebase --continue
 
 Complete Flow
-Developer 1 ---> Commit  ---->  Push ---> Merged ---> Developer 2 ---> Pull ---> Conflict ---> Edit File ---> git add ---> git commit or git rebase --continue
+Developer 1 ---> Commit ---> Push ---> Merged into Main.
 
-Types of Merge Conflicts
+Developer 2 ---> Pull latest changes ---> Conflict ---> Edit File ---> Resolve Conflict ---> git add ---> git commit (Merge) or git rebase --continue (Rebase) ---> Push.
 
+Types of Merge Conflicts :
+----------------------------------
 1. Same Line Conflict
 
 Developer 1 ---> salary = 10000;
 Developer 2 ---> salary = 15000;
 
-Git cannot decide. Conflict.
+Git cannot automatically decide which value should be kept. Conflict.
 
 2. Delete vs Modify
 
@@ -1178,7 +1191,7 @@ Conflict.
 Developer 1 ----> Renames ----> User.java to Customer.java
 Developer 2 ---> Edits ---> in  User.java
 
-Conflict.
+Git may not be able to automatically combine these changes. Conflict.
 
 4. Binary File Conflict
 
@@ -1187,287 +1200,515 @@ Example : logo.png
 Developer 1 changes image.
 Developer 2 changes same image.
 
-Git cannot merge images. Conflict.
+Git generally cannot merge the image contents like normal text files. Developers may need to manually select which version to keep.
 
-git rebase --continue
-git merge --abort
-git rebase --abort
+git rebase --continue			---> Continues the rebase after resolving conflicts.
+git merge --abort					---> Cancels the ongoing merge.	
+git rebase --abort					---> Cancels the ongoing rebase.			
 
 
 
-Interview Example
-
+Interview Example :
+--------------------------
 Suppose
 
-Main  :    A----B----C
+Main  				: A----B----C
 Developer 1  : A----B----C----D
 Developer 2  : A----B----C----E
 
-Both changed
-calculateSalary()
+Both developers changed :   calculateSalary() method
 
-Developer 1 merges.
-Main : A----B----C---D
+Developer 1 merge first :   Main : A----B----C---D
 
 Developer 2
-git pull ---> Git says CONFLICT
+git pull origin main 
 
-Developer 2 : Fixes calculateSalary()
-Runs
-git add . 
-git commit or git rebase --continue
+---> Git tries to merge D with E.If both developers made conflicting changes in calculateSalary(), Git shows a CONFLICT.
+
+Developer 2 fixes calculateSalary() and runs:
+
+Runs for merge 
+git add .
+git commit -m "Resolved merge conflict"
+
+For Rebase:
+git add .
+git rebase --continue
 
 
 Interview Answer (4+ Years)
 
 Interviewer: Have you faced merge conflicts? How did you resolve them?
 
-"Yes, I have encountered merge conflicts when multiple developers modified the same file or the same lines of code. Git was unable to merge the changes automatically. I first pulled the latest changes, identified the conflicting sections marked by Git, manually resolved them after discussing with the concerned developer if needed, removed the conflict markers, staged the resolved files using git add, and then completed the operation with either git commit for a merge or git rebase --continue for a rebase. Finally, I validated the application and pushed the updated branch."
+"Yes, I have encountered merge conflicts when multiple developers modified the same file or the same line of code. Git was unable to merge the changes automatically. 
+I first pulled the latest changes, identified the conflicting section marked by Git, manually resolved them after discussing with the concerned developer if needed, removed the conflict markers, staged the resolved files using git add, and then completed the operation with either git commit for a merge or git rebase --continue for a rebase. 
+Finally, I validated the application and pushed the updated branch."
 
 
 
-
-
-
-Cherry Pick
-----------------
-Cherry-pick is used to copy a specific commit from one branch to another without merging the entire feature branch commits.
+Cherry Pick :
+-----------------
+Cherry-pick is used to copy/apply a specific commit from one branch to another without merging all the commits from the source/feature branch.
 
 Real Example
 ------------------
-Main branch : A ---- B ---- C
-Feature branch : A ---- B ---- C ---- D ---- E ---- F
+Main branch 		: A ---- B ---- C (main)
+Feature branch 	: A ---- B ---- C ---- D ---- E ---- F	(feature)
 
-Suppose only commit E contains an important bug fix.for now i want to push only E changes Instead of merging all commits i.e., (D ---- E ---- F) from feature branch
+Suppose only commit E contains an important bug fix. So for now i want to push only commit E's changes Instead of merging all commits i.e., (D ---- E ---- F) from feature branch.
 
-copy only E.
-
-git checkout main
+git checkout feature-login
 git cherry-pick <commit-id-of-E>
+git push origin feature
 
-Now
-Main : A ---- B ---- C ---- E'   --------->  Git creates new commit id because it creates a new commit with the same changes.
+If conflicts happen during cherry-pick:
+git status										# Resolve conflicts manually
+git add .											# stage changes 
+git cherry-pick --continue			# continue cherry-pick 
+git cherry-pick --abort					# cancel the cherry-pick
+
+Now after cherry-pick history will be like 
+Main : A ---- B ---- C ---- E'   --------->  Git creates new commit id because it creates a new commit on main branch commit history with the same changes as the original E commit.
 
 old commit id ---> just     E 
 new commit id ---> just   E'    --> diff ' this character
 
-When we use
-Production bug fix -----> Developer fixed bug in feature branch. Manager asks Move only bug fix to production. Cherry Pick is used.
+Here, E' contains the changes introduced by E, but it is a new commit with a different commit ID.
+
+When do we use Cherry-pick?
+one case is Production Bug Fix
+- Developer fixed a bug in the feature branch.
+- The feature branch contains multiple commits (D, E, F).
+- Manager asks to move only the bug-fix commit (E) to the Production branch.
+- Instead of merging the entire feature branch, Cherry-pick is used to bring only E's changes.
+
+Interviewer: What is Cherry-pick and when do you use it?
+
+Answer:
+
+"Cherry-pick is used to apply a specific commit from one branch to another without merging the entire source branch. 
+In my project, suppose a developer fixes a production bug in a feature branch that contains multiple commits. If we need only that particular bug fix in Production, we can use cherry-pick instead of merging the entire feature branch. Git creates a new commit with the same changes but a different commit ID.
 
 
-Git Stash
-------------
-Temporarily stores uncommitted changes without committing them.
-Useful when you need to switch branches immediately.
+Git Stash :
+--------------
+Git Stash is used to store uncommitted changes temporarily without creating a commit.
+Useful when you need to switch branches immediately. Stash is temporary storage, not a permanent backup or commit.
 
-Example : You're working feature-login
+Example : Lets say im working feature-login
 Modified : Login.java
 
-Suddenly Production issue. Need to move hotfix branch But Git won't allow checkout.
+Suddenly Production issue occurs & if u want to move to diff branch (i.e.,hotfix - in production case) But Git won't allow checkout if there is any uncommitted changes in current branch
 
-git stash ----> Working directory becomes clean.
+git stash 		==> Git temporarily saves your changes and makes your working directory clean.
 
-Switch ----> git checkout hotfix
+Switch 		===> Command : git checkout <branch name>
 
-After finishing
+After finishing issue : 
 git checkout feature-login
-git stash pop ---> Changes return.
+git stash pop ---> Your previously stashed changes are restored to your workspace.
 
 commands:
-git stash: Saves your uncommitted changes to a temporary stack and clears your working directory.git 
-stash list: Displays all your saved stashes along with their tracking indexes.git 
-stash pop: Restores the most recent stashed changes to your workspace and deletes them from the stash list.
-git stash apply: Restores the stashed changes to your workspace but keeps them saved in the stash list for later reuse.
-git stash drop: Permanently deletes a specific stash entry from your stack without applying it.
+git stash													: Saves your uncommitted changes(only tracked files) in current branch to a temporary stack and clears your working directory
+git stash -u												: Saves uncommitted changes, including untracked files, to the stash.
+git stash list											: Displays all your saved stashes along with their tracking indexes
+git stash pop											: Restores the most recent stashed changes to your workspace and deletes that stash entry from the stash list if successful.
+git stash apply										: Restores the stashed changes to your workspace but keeps them saved in the stash list for later reuse.
+git stash drop <stash-entry-id>			: Permanently deletes a specific stash entry from your stack without applying it.
+git stash clear										: Deletes all stash entries from your stash list.
 
 
-Git Reset
--------
-Moves HEAD backward. Can remove commits. Used mostly on local branches.
+Tracked files			: Files that Git is already tracking (files added using git add and committed).
+Untracked files		: New files created in the working directory that Git is not yet tracking.
+
+
+Git Reset :
+--------------
+Git Reset is used to move the current branch pointer (HEAD) backward to a previous commit. It can remove commits from the current branch history.
 
 Example
 -----------
-A ---- B ---- C
-git reset --hard B
+Step 1 : Feature : A ---- B ---- C (HEAD -> feature)     ===> feature branch currently pointing to commit C
 
-Now :  A ---- B   ---->  Commit C disappears.
+Step 2 : Command : git reset --hard <commit id i.e., B>
 
-Types
--------
+Step 3 : Now commit history :  A ---- B (HEAD -> main)  ----> feature branch now points to commit B & Commit C is removed from the current branch history.
+
+--> With --hard, changes introduced after B are also removed from the working directory and staging area.
+
+Note: Commit C is not immediately deleted from Git's internal storage. It may be recoverable using git reflog for some time.
+
+Types :
+---------
 1.Soft
-git reset --soft HEAD~1  ----->  Commit removed. Changes stay staged.
+git reset --soft HEAD~1  		-----> Moves HEAD back by one commit. Commit is removed from the current branch history, but changes stay as staged.
 
 2.Mixed (default)
-git reset HEAD~1 ----> Commit removed and Changes unstaged.
+git reset HEAD~1 			  		-----> Moves HEAD back by one commit. Commit is removed from the current branch history, but changes stay in the working directory as unstaged changes.
 
 3.Hard
-git reset --hard HEAD~1     --->  Commit removed. Changes deleted.
+git reset --hard HEAD~1     -----> Moves HEAD back by one commit. Commit is removed from the current branch history, and changes in the staging area and working directory are discarded completely.
 
+Interview Answer :
+Git Reset is used to move the current branch pointer to a previous commit. It has three types: Soft, Mixed and Hard. Soft removes the commit from the current branch history but keeps changes staged. Mixed removes the commit and keeps changes unstaged. Hard removes the commit and discards the changes from the working directory and staging area.
 
-Git Revert
--------------
-Never deletes history. Creates a new commit which undoes previous commit changes.
+Git Revert :
+---------------
+Git Revert is used to undo the changes introduced by a previous commit. It never deletes or rewrites existing commit history. Instead, it creates a new commit which reverses the changes of the previous commit.
 
 Example
+Step 1 : feature branch : A ---- B ---- C (HEAD -> main)
+Step 2 : Command : git revert C
+Step 3 :Result : feature : A ---- B ---- C ---- D
 
-A ---- B ---- C
-git revert C
+C = Original commit.
+D = New commit that undo the changes introduced by C.
+Original commit C remains in history.
+No existing commit IDs are changed.
 
-Result
+When do we use Git Revert?
+Suppose a developer pushed unwanted changes to the Main branch.
+Instead of deleting the commit using git reset, we use git revert to safely undo those changes without rewriting shared history.
 
-A ---- B ---- C ---- D
+Revert process :
+---------------------
+git log --oneline
+git revert <commit-id>
+git push origin main
 
-D reverses C.
 
-Git Tags:
-----------
-Used to mark important versions.typically to identify releases of code
+					Git Reset																		   Git Revert
+Moves branch pointer backward.												Creates a new commit.
+Removes commits from current branch history.					Preserves existing commit history.
+Mainly used for local commits.													Suitable for shared branches.
+Can discard changes with --hard.												Reverses changes through a new commit.
+
+interview answer :
+Git Revert is used to undo the changes introduced by a previous commit. It does not delete or rewrite existing commit history. 
+Instead, it creates a new commit that reverses/undo's the previous commit's changes. 
+In my project, if unwanted code is pushed to a shared Main branch, I use Git Revert to undo those changes safely without disturbing other developers' commit history.
+
+Git Tags :
+------------
+Git Tags are used to mark important versions of code, typically to identify application releases.
 
 Example :  v1.0 , v2.0 , Release-2026
 
-git tag
-
-git tag v1.0
-
-git push origin v1.0
-
-git checkout v1.0
+commands : 
+git tag												---> list all tags 
+git tag <tag_name>						---> Creates a lightweight tag on the current commit.
+git push origin <tag_name>		---> Push a tag to remote repository
+git push origin --tags					---> push all tags available to remote repository
+git checkout <tag_name>			---> This takes you to the commit pointed to by that tag. Git will put you in a detached HEAD state, meaning you are not currently on a branch.
 
 Real Example
 ------------------
-Application released.
+Application released. & Tag : v1.0
 
-Tag : v1.0
+git tag v1.0
+git push origin v1.0
 
-If issue occurs Checkout v1.0 
+If an issue occurs, you can check the code of the previous release	:	git checkout v1.0
+
+Now you can inspect the exact code associated with release v1.0
+If you want to create a new branch from that release	: 	git checkout -b hotfix-v1.0
+
+Create an annotated tag  : git tag -a v1.0 -m "First production release"
+Delete a local tag				 : git tag -d v1.0
+Delete a remote tag         : git push origin --delete v1.0
 
 
-Git Ignore
--------------
-Tells Git Don't track these files.
+Interviewer: What are Git Tags and when do you use them?
+
+Answer:
+"Git Tags are used to mark important commits, mainly for identifying application releases. 
+In my project, whenever we release an application to Production, we create a tag like v1.0 or v2.0. This helps us identify the exact commit associated with a particular release. If any issue occurs, we can checkout that tag to inspect the previous release code.
+
+- Lightweight tag		: A simple pointer to a commit.
+- Annotated tag		: Stores additional information such as tagger name, date and message.
+Remember				: A tag points to a specific commit. It does not automatically create a new branch or copy the code.
+
+Git Ignore :    
+---------------
+Git ignore is used to tell Git which files and folders should not tracked
 Ex: .gitignore file 
 target/ , .idea/ , *.class , *.log , node_modules/ and target folders and  .terraform folder etc...
 
+Important: .gitignore does not automatically stop tracking files that Git is already tracking. If a file is already tracked, remove it from Git's index using below command 
 
+git rm --cached <file or dir name>
 
 git diff :
----------
- Shows unstaged changes.
+----------
+Shows unstaged changes (changes made in the working directory but not added to the staging area).
  
-Example : Modified :   Login.java  ---> Shows difference.
+Example : 
+Modified :   Login.java  
+
+git diff ---> Shows the differences between the working directory and the staging area.
  
  
- 
-git diff --staged : Shows staged changes.
+git diff --staged : 
+----------------------
+Shows staged changes.
 
-Ex : git diff --staged   after git add .      --------> Review before commit.
+Ex : 
+git add .
+git diff --staged
+
+Shows the differences between the staging area and the last commit. Useful to review changes before committing.
+
+git diff						: compares working directory with staging area 
+git diff --staged 	: compares staging area with the last commit.
 
 
+git rm :
+----------
+Removes a file from Git tracking and deletes it from the working directory.
 
-
-git rm:
---------
-Delete file from Git.
 Ex:
-git rm test.txt ----> Removes Working directory Git tracking.
+git rm test.txt ----> Removes the file from the working directory and stages its deletion.
+
+If you want to remove a file only from Git tracking but keep it in your local working directory  : 	git rm --cached test.txt
 
 
-git mv:
---------
-Rename files 
+git mv :
+----------
+Used to rename or move files.
+
 Ex: 
-git mv old.java new.java  ------> Git tracks renames
+git mv old.java new.java  ------> Renames the file and stages the change for the next commit.
 
+Note: Git identifies renames based on file content similarity; it does not store a separate rename operation internally.
 
+git clean : 
+-------------
+Deletes untracked files from working directory & it also Remove temporary and unwanted files.
 
-git clean:
------------
-Deletes untracked files. Remove temporary files.
+Preview 									-----> git clean -n			==> Shows which untracked files will be deleted without actually deleting them.
+Delete files   							----->  git clean -f			==> Deletes untracked files.
+Delete files & directories  	-----> git clean -fd			==> To delete untracked directories & files 
 
-Preview -----> git clean -n
-Delete   ----->  git clean -f
+Important: Be careful when using git clean because deleted untracked files may not be recoverable through Git.
 
-git show:
------------
+git show :
+-------------
 Displays commit details.
-Ex:
 
+Ex :
 git show
 git show HEAD
 git show commit-id
 
-Shows ---> Commit , Author , Files changed, Diff
+Shows ---> Commit ID, Author, Date, Commit message, Files changed, and code Differences(diff)
 
 git blame :
 -------------
-git blame Shows Who modified each line.
-Ex: 
-git blame UserService.java
+git blame shows who modified each line of a file and in which commit.
 
-o/p : John , Commit , Date , Code
+Ex : git blame UserService.java
 
-Real Example : In Production bug i want to know Who changed line.
+o/p shows : Author name , Commit ID, Date , Code & Line Number
 
 
+Real Example : 		In a Production bug, I want to know who changed a particular line of code and which commit introduced that change.
+-------------------
+Command  :  git blame UserService.java
+
+To check a particular line range   :		git blame -L 10,20 UserService.java				===> Shows who last modified lines 10 to 20.
 
 
-
-
-
-
-git reflog : reference log
+git reflog : 				reference log
 -------------
-Shows HEAD movement history.
-
-Even deleted commits appear.
-
-
+Git Reflog shows the history of movements of HEAD and branch references in the local repository. Even commits that are no longer visible in normal Git history may be recoverable using Reflog.
+or
 Git Reflog (Reference Log) records every movement of HEAD and branch references in the local repository. It helps recover commits even after reset, rebase, checkout, or branch deletion.
 
 Ex: git reflog
 
-Example:
------------
-A ---- B ---- C ---- D
+Example :
+-------------
+A ---- B ---- C ---- D (HEAD -> main)
 
 You accidentally run :  git reset --hard HEAD~2
 
-Now :  A ---- B ------>  Looks like C and D are deleted.
+Now :  A ---- B  (HEAD -> main)     ------>  Looks like C and D are deleted from the current branch history.
 
-But actually Git still remembers those commits because git reflog stores ----->   HEAD moved from D to B
+But actually, Git may still have those commits in its object database because Reflog records the previous HEAD positions ----->   HEAD moved from D to B
 
 Then 
 git reflog 
 
 HEAD@{0}: reset: moving to HEAD~2
-
 HEAD@{1}: commit: Added Payment API
-
 HEAD@{2}: commit: Added Login API
-
 HEAD@{3}: checkout: moving from feature to main
 
-Now developer simply goes back.
+Now the developer can recover the previous commit.
 
-git checkout HEAD@{1}   or   git reset --hard HEAD@{1}     ---> everything comes back
+Option : 1  ==> Checkout the previous commit
+git checkout HEAD@{1}   ---> This takes you to that commit in detached HEAD state. It does not move the Main branch pointer.
 
+Option 2 : ==> Move Main back to the previous commit
+git reset --hard HEAD@{1}     ---> This moves the current branch pointer back to the selected commit and restores its tracked files.
 
-git log       -------->  Shows Commit history
-git reflog  --------> Shows Every HEAD movement  ----> Checkout , Merge , Rebase , Reset , Commit, Cherry-pick
+Important: If you want to recover the deleted commits and continue working on them, you can also create a new branch
+
+git checkout -b recovery-branch HEAD@{1}
+
+Diff  :
+--------
+git log       
+1. Shows commit history reachable from the current branch or specified references.
+2. Shows commits.
+3. Does not normally show commits removed from branch history
+
+git reflog   
+1. Shows local history of HEAD and reference movements.
+2. Shows reset, checkout, commit, rebase and other reference movements.
+3. Can help recover commits removed from normal branch history.
+
+Reflog entries expire over time, and unreachable commits may eventually be garbage-collected. So, recover important commits as soon as possible.
 
 Interview Answer
 
-Git Reflog records every movement of HEAD locally. Even if commits disappear from normal Git history due to reset or rebase, reflog helps recover them. It is commonly used to recover accidentally deleted commits.
+Git Reflog records the movement history of HEAD and branch references locally. Even if commits are no longer visible in normal Git history due to operations like reset or rebase, Reflog can help recover them. 
+In my project, if I accidentally execute git reset --hard and lose some commits from the current branch history, I use git reflog to identify the previous commit and recover it using git reset or by creating a recovery branch.
 
-Git Hooks:
--------------
-Scripts that Git executes automatically whenever specific Git events occur.
+Commands :
+-----------------
+git reflog								---> Shows HEAD movement history.
+git reflog --all						---> Shows reflog entries for all references that have reflogs.
+git reflog show HEAD			---> Shows HEAD reflog entries.
+
+git reset --hard HEAD@{1}    ---> Moves the current branch back to the selected reflog position. Be careful because this discards tracked working-directory changes.
+
+
+HEAD :
+---------
+HEAD means Current Position in Git. It tells us which commit we are currently pointing to.
+
+Normally :   HEAD ----> main ---> Latest Commit
+
+Example :
+A ---- B ---- C ---- D
+						  main
+						   ↑
+						  HEAD
+
+Here, D is the latest commit, so HEAD points to the Main branch, and Main points to D. 
+
+Detached HEAD : 		Detached HEAD means HEAD points directly to a specific commit instead of pointing to a branch.
+Suppose a developer executes : ---> git checkout a2b34d  ---> Here, a2b34d is a specific commit ID (suppose it belongs to commit B).
+
+Now
+A ---- B ---- C ---- D
+		  ↑           	↑
+		 HEAD         main
+
+Now HEAD directly points to commit B, not to any branch.
+
+This is called Detached HEAD State.
+- HEAD points directly to a commit.
+- HEAD is not pointing to Main or any other branch.
+- We can view the code and make changes.
+- We can also create new commits.
+
+Now Developer Commits ==> Suppose the developer makes changes and commits them.
+
+A ---- B ------- X
+		↑     	   ↑
+      (old)    HEAD
+
+Here:
+- X is the new commit.
+- HEAD points to X.
+- But no branch points to X.
+
+Later Developer Executes ==> git checkout main
+
+A ---- B ---- C ---- D (main, HEAD)
+			\
+             X
+
+HEAD moves back to Main. 
+Commit X is now unreachable through a branch reference. It is not immediately deleted, but it may eventually be removed by Git garbage collection if it is no longer referenced.
+
+How to Avoid Losing the Commit?
+Before switching branches, create a new branch pointing to X ==> git checkout -b new-feature
+
+A ---- B ---- C ---- D (main)
+			\
+			 X (new-feature)
+
+The new branch points to X, so the commit is safely reachable.
+
+Commands
+git checkout main									--> Switches to Main branch.
+git checkout <commit-id>						--> Moves to a specific commit and enters Detached HEAD state.
+git checkout -b new-feature					--> Creates a new branch and switches to it.
+git switch --detach <commit-id>			--> Moves to a specific commit in Detached HEAD state.
+
+
+Detached HEAD means HEAD points directly to a specific commit instead of pointing to a branch. We can inspect the code and even create new commits in this state. But if we switch to another branch without creating a new branch for those commits, the new commits may become unreachable. To avoid this, we can create a new branch using git checkout -b
+
+Important
+Normal HEAD → HEAD points to a branch.
+Detached HEAD → HEAD points directly to a commit.
+If you create commits in Detached HEAD, create a branch to preserve them before switching away.
+
+
+
+Git Hooks : 
+---------------
+Git Hooks are scripts that Git executes automatically whenever specific Git events occur.
 Ex: Before Commit, Ater Commit, Before push, After push, After Merge etc....
 
-stores at : .git/hooks         in .git folder when u do git init  ---> pre-commit.sample They are sample files.
+Git Hooks are stored inside : .git/hooks   
+when u do git init  ---> Git creates a .git folder, which contains a hooks folder.
 
-Git Hooks are automation scripts stored inside the .git/hooks directory. They execute automatically during Git events like commit, push, merge, or checkout. In enterprise projects they are used for running unit tests, code formatting, commit message validation, and security scans before allowing commits or pushes.
+Inside .git/hooks, Git provides sample files like:
+pre-commit.sample
+pre-push.sample
+commit-msg.sample
+post-commit.sample
 
+These are sample files. To activate a hook, remove the .sample extension and add your script.
+
+
+		Hook									When it executes
+pre-commit						 Before creating a commit.
+post-commit						After creating a commit.
+commit-msg						After entering the commit message but before completing the commit.
+pre-push							Before pushing commits to remote.
+post-merge						After a successful merge.
+post-checkout					After switching branches or checking out a commit.
+
+Real-Time Example
+Suppose a developer is working on a Java project. Before committing, we want to check whether the code follows the required formatting rules.
+
+Step 1 : Create a file in ==> .git/hooks/pre-commit 
+Step 2 : Add
+#!/bin/sh
+echo "Running pre-commit validation..."
+mvn test
+if [ $? -ne 0 ]; then
+    echo "Tests failed. Commit is stopped."
+    exit 1
+fi
+echo "Tests passed. Commit is allowed."
+
+Step 3 : Make it executable ==> chmod +x .git/hooks/pre-commit
+
+Step 4 : Now when the developer executes 
+==> git commit -m "Updated login API"      ----> Git automatically executes the pre-commit hook.
+	If tests pass ---> Commit is allowed.
+	If tests fail ---> Commit is stopped.
+
+What are Git Hooks and where do you use them?
+Git Hooks are scripts that execute automatically whenever specific Git events occur, such as commit, push, merge or checkout. 
+In enterprise projects, we use them to automate tasks like running unit tests, code formatting, commit message validation and security checks. 
+For example, we can configure a pre-commit hook to run Maven tests before allowing a developer to commit code. If the tests fail, Git stops the commit.
 
 Git Fetch vs Pull
 
@@ -1475,89 +1716,174 @@ Git Fetch:
 ------------
 Downloads latest changes from remote repo and Does NOT merge into current local code 
 
-Ex:
-Remote :  A ---- B ---- C ---- D
-Your Local : A ---- B ---- C
-Run :  git fetch    --->  it just downloads the remote branch updated code but does not merge into ur local code where ur working  So that u can review the changes and merger into local code
-to revire :   git diff main origin/main  ---> Review changes.
+Git Fetch downloads the latest commits and changes from the remote repository and updates the remote-tracking branch. It does NOT merge those changes into your current local branch.
 
-If okay :      git merge origin/main  ------------>   	Now local updates.
+Ex : Before Fetch
+Remote repo :  A ---- B ---- C ---- D
+Your Local      : A ---- B ---- C
+
+Command : git fetch origin
+
+Ex : After Fetch
+Remote repo :  A ---- B ---- C ---- D
+Your Local      : A ---- B ---- C
+
+D is downloaded, but your local main branch is unchanged.
+
+Process :
+# 1. Check current branch
+git branch
+
+# 2. Download remote changes
+git fetch origin
+
+# 3. Review differences
+git diff feature origin/main
+
+# 4. Review incoming commits
+git log feature..origin/main
+
+# 5. If changes are okay, merge
+git merge origin/main
+
+Run :  git fetch    --->  it just downloads the remote branch updated code but does not merge into ur local code where ur working..So that u can review the changes and merger into local code
+
+When do we use Git Fetch?
+- Before updating a production or release branch.
+- When you want to review teammates' changes before merging.
+- When you want to check incoming commits without changing your working branch.
+- When troubleshooting Git synchronization issues.
 
 Git Pull : 
-----------
-Downloads latest changes from remote repo and automatically merge into current local code 
-
-Pull means ---> Fetch + Merge
-
-git pull ---->  git fetch + git merge
-
-
-Interview Answer
-
-Git Fetch only downloads changes from the remote repository and updates the remote tracking branch without modifying the local branch. Git Pull performs Fetch followed by Merge, automatically updating the local branch and possibly creating merge conflicts.
-
-Git Clone vs Fork
-
-Git Clone:
 ------------
-Copies/downloads repository From remote To local machine.
+Git Pull downloads the latest changes from the remote repository and integrates/merge them into your current local branch.
 
-Ex: GitHub Account -----to ----->  laptop
+git pull ---->  git fetch + git merge (by default).
 
-cmd : git clone URL
+Example :
+Remote Repo 		==> A ---- B ---- C ---- D
+Local Repo 			==> A ---- B ---- C
 
-Git Fork: 
------------
+Run : git pull origin main
 
-Creates Your own copy On ur own GitHub account
+Example :
+Remote Repo 		==> A ---- B ---- C ---- D
+Local Repo 			==> A ---- B ---- C ---- D
+
+Commands :
+# Check current branch
+git branch	
+
+# Pull latest changes
+git pull origin main
+
+# Check updated commits
+git log --oneline -5
+
+When do we use Git Pull?
+- Before starting development.
+- Before working on an existing feature branch.
+- To synchronize your local branch with remote changes.
+- When teammates have pushed new commits.
+
+Important: Git Pull also supports Rebase
+------------------------------------------------------
+Command : git pull --rebase origin main
+
+This performs Fetch + Rebase instead of Fetch + Merge. It replays your local commits on top of the latest remote commits and can maintain a cleaner linear history.
+
+
+Diff :
+Git Fetch downloads the latest commits from the remote repository and updates the remote-tracking branch without modifying my current local branch. I use it when I want to review incoming changes before integrating them.
+
+Git Pull performs Fetch followed by Merge by default, automatically integrating remote changes into my current local branch. It may cause merge conflicts if both local and remote branches contain conflicting changes.
+
+Git Clone :
+--------------
+Git Clone creates a local copy of a remote repository on your laptop.
+
+Ex : git clone <URL either https ot ssh>
+
+Git Fork : 
+------------
+Git Fork creates an independent copy of another user's repository under my own GitHub or other supported Git hosting account.
 
 Ex: GitHub Account -----to ----->  Your GITHUB Account ---to ----> Laptop
 
-Interview Answer
+Ex : 
+Step 1: Fork the repository using GitHub UI.
 
+Step 2: Clone your fork.
+git clone https://github.com/arun/project.git
+
+Step 3: Navigate into the project.
+cd project
+
+Step 4: Add original repository as upstream.
+git remote add upstream https://github.com/company/project.git
+
+Step 5: Verify remote repositories.
+git remote -v
+
+Interview Answer
 Clone copies a repository from a remote server to the local machine. Fork creates a separate copy of another repository under your own GitHub account, allowing you to contribute without write access to the original repository.
 
 
+Interview Answer – Git Clone vs Git Fork
+"Git Clone creates a local copy of a remote repository on my machine for development purposes.
+
+Git Fork creates a separate copy of another repository under my own GitHub account. I can make changes independently and submit a Pull Request to the original repository without requiring direct write access."
 
 
-git restore:
---------------
-Used to Restore, Discard, Undo File changes.
+git restore :
+----------------
+git restore is used to discard unwanted changes in the working directory or restore files from the staging area.
+It is mainly used for two purposes:
+1. Discard unwanted changes in the working directory.
+2. Unstage changes that were already staged i.e., added using git add .
 
-Ex 1: at working directory level
+Scenario 1: Git Restore at Working Directory level
+------------------------------------------------------------------
 You changed the file in the working directory. You did not run git add or git commit. Running this command completely deletes your new changes. The file goes back to the last committed version
 
-changed : System.out.println("Hello");
+Original code: : System.out.println("Hello");
 
 Developer edits : System.out.println("Bye");   ----> Doesn't want it now 
 
-git restore Hello.java
+Command : git restore Hello.java			--> o/p : System.out.println("Hello"); 
 
+The file is restored to its last staged version (or last commit if there are no staged changes).
 
-Ex:2 
-at staging area level means after git add :   You made changes and you already ran git add. The changes are now in the staging area. Running this command pulls the file out of the staging area. Your changes are not deleted; they are just moved back to your working directory.
+Scenario 2: Git Restore at Staging Area level
+-----------------------------------------------------------
+Suppose you modified a file and executed  ==>  git add Hello.java
+Now your changes are in the staging area. But you don't want to commit them yet.
 
-Restore staged file :   
+Step 1: Unstage the file
+git restore --staged Hello.java
 
-1)git restore --staged file.java    --->  now changes goes back to working directory 
- 
-To delete them in working directory also 
- 2)git restore <file>
+Result: The changes are removed from the staging area but remain in the working directory.
 
-changes moves from ------------->  Staging ---> Working Directory --> deleted
+Step 2: If you also want to discard the changes	in working directory	==> git restore Hello.java			--->  now changes goes back to working directory 
+Result: Your modifications are discarded.
+
+changes moves from ==>  Staging ---> Working Directory --> in working directory those are deleted after step 2 command
 
 
 Interview Answer
-Git Restore is used to discard unwanted file modifications or unstage staged files without affecting commit history.
+Git Restore is used to discard unwanted changes from the working directory or unstage files that were previously added using git add.
+
+Command	Purpose
+git restore file.java											---> Discard unstaged changes
+git restore --staged file.java							---> Unstage a file
+git restore .														---> Discard all unstaged changes in current directory and below
+git restore --staged .										---> Unstage all staged files
+git restore --source=HEAD file.java				---> Restore file from HEAD
+git restore --source=HEAD~1 file.java			---> Restore file from previous commit
 
 
-
-Git Bisect:
--------------
-git bisect is a debugging tool used to find the exact commit that introduced a bug. 
-It uses a binary search algorithm to split your commit history in half, drastically reducing the time it takes to find the problem.
-or
-Git Bisect uses Binary Search to identify Which commit introduced the bug.
+Git Bisect :
+---------------
 
 Ex:
 Suppose 100 commits. Bug introduced somewhere. Without Bisect Need to check 100 commits.
@@ -1573,43 +1899,102 @@ git bisect good B
 
 
 Interview Answer
-
 Git Bisect performs a binary search on commit history to identify the exact commit that introduced a bug, significantly reducing debugging time in large repositories.
 
 
-HEAD:
--------
+Git Bisect :
+---------------
+Git Bisect is a debugging tool that uses a binary search algorithm to identify the exact commit that introduced a bug.
 
-HEAD means Current Position
+Real-time project scenario
+Suppose you are working on an SCB banking application. Your application was working fine last week, but after a few deployments, the payment validation functionality started failing.
+You have 100 commits between the last known working version and the current buggy version. Checking every commit manually is time-consuming. This is where git bisect helps.
 
-Normally :   HEAD ----> main ---> Latest Commit
+How Git Bisect works
+Suppose you have these commits:
+A ---- B ---- C ---- D ---- E ---- F ---- G ---- H
 
-Example
 
-A B C D    ===> HERE D ---> HEAD because it is the latest commit 
+- Commit B: Application working correctly.
+- Commit H: Application has a bug.
+- Somewhere between B and H, a developer introduced the bug.
+It uses a binary search algorithm to split your commit history in half, drastically reducing the time it takes to find the problem.
+
+Step 1: Start Git Bisect
+git bisect start
+
+Step 2: Mark the current commit as bad
+git bisect bad
+
+Meaning: The current version contains the bug.
+
+Step 3: Identify a known working commit
+git bisect good B
+
+Meaning: Commit B was working correctly.
+
+Step 4: Git automatically checks out a middle commit.
+
+Test your application at that commit.
+
+If the bug exists: git bisect bad
  
-
-Detached HEAD
-Suppose Developer ---> git checkout a2b34d  ---> Specific commit.
-
-Now
-
-HEAD -- points to--> Commit ---------- > NOT Branch
-
-Branch disappeared.
-
-main ----> D ----> HEAD ---> B       (a2b34d --> this is B's commit id)
-
-Now Developer commits.  -------> A B X
-But No branch points to  X
-
-Later Developer
-
-git checkout main
-Commit  X  --- > May become unreachable.
+If the application works correctly: git bisect good
 
 
+Repeat until Git identifies the first bad commit.
+Step 5: Identify the problematic commit
 
+Example:
+abc1234 introduced payment validation issue
+
+Now you can inspect the commit:
+git show abc1234
+
+Step 6: Finish the bisect session
+git bisect reset
+
+This returns you to the branch/commit you were on before starting the bisect session.
+
+Example : Real-time DevOps project example
+Imagine your Jenkins CI/CD pipeline deploys a new application version, and after deployment, the payment API starts returning HTTP 500 errors.
+
+You know:
+- Last week's application version was working.
+- Current application version is failing.
+- Multiple developers committed changes in between.
+
+You can use :
+git bisect start
+git bisect bad HEAD						--> Head means current commit because head points to latest commit 
+git bisect good <last-working-commit>
+
+Git checks out intermediate commits. You test the payment API at each step and mark each commit as good or bad.Finally, Git identifies the first bad commit.
+
+To inspect : git show <bad-commit-id>
+
+
+Command										Purpose
+git bisect start							Start bisect session
+git bisect bad							Mark current commit as bad
+git bisect good <commit>		Mark a commit as good
+git bisect reset							End session and return to original position
+git bisect log								View bisect decisions
+git bisect skip							Skip a commit that cannot be tested
+git show <commit>					Inspect commit changes
+
+git bisect run ./test.sh         --> If you have automated tests, Git can run them for you.
+
+Git uses the exit status of the script:
+- Exit code 0 = Good.
+- Exit code 1–127 (with documented exceptions) = Bad.
+- Exit code 125 = Skip this commit.
+
+Interview Answer
+Git Bisect is a debugging tool that uses a binary search algorithm to identify the commit that introduced a bug. 
+In a project with hundreds of commits, instead of manually checking every commit, I mark a known working commit as good and the current buggy commit as bad. 
+Git checks out intermediate commits, and based on my testing, I mark them as good or bad until Git identifies the first bad commit. We can also automate this process using git bisect run.
+===================================================================================================================================================================
 
 Git Workflow in Your Project (Very Important)
 
